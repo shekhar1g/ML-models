@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Algorithms Playground</title>
+<meta name="description" content="Interactive, in-browser playground for 20 machine learning algorithms. No install, no backend.">
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--panel2:#eef3f6;--ink:#1d2b36;--muted:#586979;--line:#d5dde4;--accent:#1f4e5f;--accent2:#e07b39}
+@media (prefers-color-scheme:dark){:root{--bg:#0e151c;--panel:#16202a;--panel2:#1c2935;--ink:#e5edf3;--muted:#9db0bf;--line:#2b3947;--accent:#3f8fa8;--accent2:#f0955a}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{margin:0;font-size:21px}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr)}
+nav{border-right:1px solid var(--line);background:var(--panel);padding:10px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav h4{margin:14px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav a{display:flex;gap:8px;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer}
+nav a span.n{color:var(--muted);min-width:20px;text-align:right}
+nav a:hover{background:var(--panel2)}
+nav a.on{background:var(--accent);color:#fff}
+nav a.on span.n{color:#dfeaf0}
+main{padding:22px 26px 60px;max-width:1120px;width:100%}
+h2{margin:0 0 4px;font-size:26px}
+h3{margin:0 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 14px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-right:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.card p{margin:0 0 6px}
+.card ul{margin:4px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.ctl input[type=range]{width:120px;accent-color:var(--accent)}
+.ctl .val{min-width:34px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl select,.ctl input[type=text]{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:13px}
+button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;display:inline-flex;align-items:center;gap:5px}
+.seg button.on{background:var(--accent);color:#fff}
+.seg i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.6)}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin:12px 0;justify-items:center}
+.stage canvas{width:100%;max-width:520px;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:crosshair}
+.stage canvas.wide{max-width:none;grid-column:1/-1}
+.out{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;min-height:2.2em;line-height:1.6}
+.out code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+pre{background:var(--panel2);padding:8px 10px;border-radius:6px;overflow:auto;margin:6px 0 0;max-height:220px}
+details{margin:8px 0}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:12.5px ui-monospace,Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.chip{display:inline-block;padding:2px 8px;margin:2px 3px 2px 0;border-radius:99px;font-size:12.5px;border:1px solid var(--line);background:var(--panel2)}
+a.chip{color:var(--ink);text-decoration:none;cursor:pointer}
+a.chip:hover{border-color:var(--accent)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.goal h4{margin:0 0 2px}
+.goal p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.rank{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border:0}
+.rank b.n{color:var(--accent2);font-size:18px;min-width:22px}
+.try li{margin:3px 0}
+.use{display:flex;gap:8px;margin:5px 0}
+.use b{min-width:96px;color:var(--accent)}
+.bars div{height:14px;border-radius:3px;margin:2px 0}
+footer{margin-top:30px;color:var(--muted);font-size:12.5px}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:260px;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}}
+
+.hero textarea{min-height:110px;font:15px/1.5 system-ui,sans-serif}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button.chipb{border-radius:99px;padding:3px 11px;font-size:12.5px;background:var(--panel2)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.formgrid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.formgrid select,.formgrid input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:14px;font-family:inherit}
+.rec.top{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.rechead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rechead h4{margin:0;font-size:18px}
+.rechead .sub{margin:0;font-size:12.5px}
+.rechead a.chip{margin-left:auto}
+.rk{background:var(--accent);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.fit{height:6px;background:var(--panel2);border-radius:3px;margin:8px 0}
+.fit div{height:100%;background:var(--accent2);border-radius:3px}
+ul.ok li::marker{color:#3a9a62;content:'\2713  '}
+ul.warn li::marker{color:var(--accent2);content:'\26A0  '}
+.note{border-left:4px solid var(--accent2);background:var(--panel2);padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:14px}
+.steps{padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;margin:9px 0}
+.steps li::before{content:counter(s);background:var(--accent);color:#fff;border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+.dots{letter-spacing:2px;color:var(--accent)}
+.found{margin:6px 0}
+nav a.star{font-weight:600}
+@media print{nav,header,.noprint{display:none!important}.layout{display:block}main{padding:0;max-width:none}body{background:#fff;color:#000}.card{break-inside:avoid}}
+main{min-width:0}select,input[type=text],textarea{max-width:100%}.formgrid{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))!important}.cols{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important}.rechead{min-width:0}
+</style>
+</head>
+<body>
+<header>
+<h1>ML Algorithms Playground</h1>
+<p>An interactive companion to “Machine Learning Algorithms: A Working Reference” &middot; By Shekhar Gupta &middot; every demo runs live in your browser</p>
+</header>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+'use strict';
+/* ================= core helpers ================= */
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in (attrs||{})){const v=attrs[k];if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const PAL=['#e07b39','#3f8fa8','#3a9a62','#8e5ea2','#d4a017','#c0392b','#5b6ee1','#16a085'];
+const rand=(a=0,b=1)=>a+Math.random()*(b-a);
+const randn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>a.length?sum(a)/a.length:0;
+const fmt=(x,d=3)=>Number.isFinite(x)?String(+x.toFixed(d)):'—';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hex2rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const sigmoid=z=>1/(1+Math.exp(-z));
+const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const STOPS=[];
+function loop(fn,ms){const id=setInterval(fn,ms);const stop=()=>clearInterval(id);STOPS.push(stop);return stop}
+
+function solveLin(A,b){const n=b.length;const M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i]||1e-12;for(let j=i;j<=n;j++)M[i][j]/=d;for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];if(f)for(let j=i;j<=n;j++)M[r][j]-=f*M[i][j]}}return M.map(r=>r[n])}
+function jacobiEig(A0){const n=A0.length;const A=A0.map(r=>r.slice());const V=A.map((_,i)=>A.map((_,j)=>i===j?1:0));
+  for(let sw=0;sw<60;sw++){let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]*A[i][j];if(off<1e-20)break;
+    for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-14)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const x=A[k][p],y=A[k][q];A[k][p]=c*x-s*y;A[k][q]=s*x+c*y}
+      for(let k=0;k<n;k++){const x=A[p][k],y=A[q][k];A[p][k]=c*x-s*y;A[q][k]=s*x+c*y}
+      for(let k=0;k<n;k++){const x=V[k][p],y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y}}}
+  const vals=A.map((r,i)=>r[i]);const ord=vals.map((_,i)=>i).sort((a,b)=>vals[b]-vals[a]);
+  return{vals:ord.map(i=>vals[i]),vecs:ord.map(i=>V.map(r=>r[i]))}}
+
+/* ================= UI builders ================= */
+function Panel(root){
+  const bar=el('div',{class:'bar'}),stage=el('div',{class:'stage'}),out=el('div',{class:'out'});
+  root.append(bar,stage,out);
+  const P={bar,stage,out};
+  P.slider=(label,min,max,step,val,fn,show)=>{const inp=el('input',{type:'range',min,max,step,value:val});const v=el('span',{class:'val'});const upd=()=>v.textContent=show?show(+inp.value):inp.value;inp.addEventListener('input',()=>{upd();fn&&fn(+inp.value)});upd();bar.append(el('label',{class:'ctl'},el('span',{},label),inp,v));return{el:inp,get:()=>+inp.value,set:x=>{inp.value=x;upd()}}};
+  P.select=(label,opts,val,fn)=>{const s=el('select');opts.forEach(o=>{const[v,t]=Array.isArray(o)?o:[o,o];s.append(el('option',{value:v},t))});s.value=val;s.addEventListener('change',()=>fn&&fn(s.value));bar.append(el('label',{class:'ctl'},el('span',{},label),s));return{el:s,get:()=>s.value,set:x=>s.value=x}};
+  P.button=(label,fn,cls)=>{const b=el('button',{class:cls||'',onclick:fn},label);bar.append(b);return b};
+  P.check=(label,val,fn)=>{const c=el('input',{type:'checkbox'});c.checked=val;c.addEventListener('change',()=>fn&&fn(c.checked));bar.append(el('label',{class:'ctl'},c,el('span',{},label)));return{el:c,get:()=>c.checked,set:x=>c.checked=x}};
+  P.radio=(opts,val,fn)=>{let cur=val;const wrap=el('div',{class:'seg'});const bs=opts.map(([v,t,col])=>{const b=el('button',{onclick:()=>{cur=v;bs.forEach(x=>x.classList.toggle('on',x===b));fn&&fn(v)}},col?el('i',{style:'background:'+col}):null,t);if(v===val)b.classList.add('on');wrap.append(b);return b});bar.append(wrap);return{get:()=>cur}};
+  P.canvas=(w=480,h=480,wide)=>{const c=mkCanvas(stage,w,h);if(wide)c.c.classList.add('wide');return c};
+  P.text=h=>{out.innerHTML=h};
+  return P}
+function mkCanvas(parent,w,h){const c=el('canvas');const dpr=Math.min(window.devicePixelRatio||1,2);c.width=w*dpr;c.height=h*dpr;c.style.aspectRatio=w+'/'+h;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);parent.append(c);
+  return{c,ctx,w,h,X:x=>x*w,Y:y=>(1-y)*h,pos(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:1-(e.clientY-r.top)/r.height}},clear(){ctx.clearRect(0,0,w,h)}}}
+function label(g,txt,x,y,o={}){g.font=(o.size||12)+'px system-ui,sans-serif';g.textAlign=o.align||'left';g.textBaseline=o.base||'alphabetic';if(o.bg){const m=g.measureText(txt).width;g.fillStyle=o.bg;g.fillRect(o.align==='center'?x-m/2-4:o.align==='right'?x-m-4:x-4,y-(o.size||12)-2,m+8,(o.size||12)+8)}g.fillStyle=o.color||cssv('--ink');g.fillText(txt,x,y)}
+function drawPts(C,pts,o={}){const g=C.ctx,st=cssv('--panel');for(const p of pts){const x=C.X(p.x),y=C.Y(p.y);g.beginPath();g.arc(x,y,o.r||5,0,7);const col=o.color?o.color(p):PAL[p.c%PAL.length];if(o.hollow&&o.hollow(p)){g.lineWidth=2;g.strokeStyle=col;g.stroke()}else{g.fillStyle=col;g.fill();g.lineWidth=1.5;g.strokeStyle=st;g.stroke()}}}
+function regionLayer(C,pred,res=6){const cols=Math.ceil(C.w/res),rows=Math.ceil(C.h/res);const oc=document.createElement('canvas');oc.width=cols;oc.height=rows;const g=oc.getContext('2d');const im=g.createImageData(cols,rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const p=pred((i+.5)/cols,1-(j+.5)/rows);let k=0,m=-1;for(let q=0;q<p.length;q++)if(p[q]>m){m=p[q];k=q}const[r,gg,b]=hex2rgb(PAL[k%PAL.length]);const o=(j*cols+i)*4;im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=Math.round(255*(.1+.4*clamp((m-1/p.length)/(1-1/p.length),0,1)))}
+  g.putImageData(im,0,0);return oc}
+function heatLayer(C,fn,res=6){const cols=Math.ceil(C.w/res),rows=Math.ceil(C.h/res);const v=new Float64Array(cols*rows);let mn=Infinity,mx=-Infinity;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const t=fn((i+.5)/cols,1-(j+.5)/rows);v[j*cols+i]=t;if(t<mn)mn=t;if(t>mx)mx=t}
+  const oc=document.createElement('canvas');oc.width=cols;oc.height=rows;const g=oc.getContext('2d'),im=g.createImageData(cols,rows);
+  for(let k=0;k<v.length;k++){const t=(v[k]-mn)/((mx-mn)||1);im.data[k*4]=Math.round(63+t*129);im.data[k*4+1]=Math.round(143-t*86);im.data[k*4+2]=Math.round(168-t*125);im.data[k*4+3]=Math.round(255*(.08+.5*t*t))}
+  g.putImageData(im,0,0);return oc}
+const showLayer=(C,L)=>{if(!L)return;C.ctx.imageSmoothingEnabled=true;C.ctx.drawImage(L,0,0,C.w,C.h)};
+
+/* ================= datasets (unit square) ================= */
+const clampP=p=>({...p,x:clamp(p.x,.02,.98),y:clamp(p.y,.02,.98)});
+const blobs=(centers,n,sd=.07)=>{const o=[];centers.forEach((c,k)=>{for(let i=0;i<n/centers.length;i++)o.push(clampP({x:c[0]+randn()*sd,y:c[1]+randn()*sd,c:k}))});return o};
+const moons=(n=100,sd=.03)=>{const o=[];for(let i=0;i<n/2;i++){const t=Math.PI*i/(n/2);o.push(clampP({x:.4+.28*Math.cos(t)+randn()*sd,y:.42+.3*Math.sin(t)+randn()*sd,c:0}));o.push(clampP({x:.6-.28*Math.cos(t)+randn()*sd,y:.58-.3*Math.sin(t)+randn()*sd,c:1}))}return o};
+const circles=(n=120,sd=.02)=>{const o=[];for(let i=0;i<n;i++){const c=i%2,r=(c?.32:.12)+randn()*sd,t=rand(0,2*Math.PI);o.push(clampP({x:.5+r*Math.cos(t),y:.5+r*Math.sin(t),c}))}return o};
+const xorD=(n=100)=>blobs([[.27,.27],[.27,.73],[.73,.73],[.73,.27]],n,.06).map(p=>({...p,c:(p.x<.5)===(p.y<.5)?0:1}));
+const spiral=(n=160)=>{const o=[];for(let i=0;i<n;i++){const c=i%2,k=Math.floor(i/2)/(n/2),r=.04+.4*k,t=k*3*Math.PI+c*Math.PI;o.push(clampP({x:.5+r*Math.cos(t)+randn()*.012,y:.5+r*Math.sin(t)+randn()*.012,c}))}return o};
+const strip=f=>()=>f().map(p=>({x:p.x,y:p.y,c:0}));
+const DS_CLASS={'Two blobs':()=>blobs([[.3,.35],[.7,.65]],80),'Overlapping blobs':()=>blobs([[.42,.45],[.58,.55]],90,.09),'Moons':()=>moons(100),'Circles':()=>circles(120),'XOR':()=>xorD(100),'Spiral':()=>spiral(160)};
+const DS_CLUSTER={'3 blobs':strip(()=>blobs([[.25,.3],[.72,.3],[.5,.75]],90,.06)),'5 blobs':strip(()=>blobs([[.2,.25],[.8,.25],[.5,.5],[.2,.8],[.8,.8]],100,.05)),'Moons':strip(()=>moons(160)),'Circles':strip(()=>circles(160)),
+  'Blobs + noise':()=>[...blobs([[.25,.3],[.7,.35],[.5,.75]],90,.05),...Array.from({length:25},()=>({x:rand(.03,.97),y:rand(.03,.97),c:0}))].map(p=>({x:p.x,y:p.y,c:0})),
+  'Stretched blobs':()=>blobs([[.3,.5],[.7,.5]],120,.05).map(p=>{const dx=p.x-.5,dy=p.y-.5;return clampP({x:.5+dx+dy*.6,y:.5+dy*.6-dx*.0,c:0})}).map(p=>({...p,c:0}))};
+const DS_ANOM={'Blob + outliers':()=>[...blobs([[.5,.5]],100,.07),...[[.1,.9],[.9,.12],[.88,.88],[.12,.1],[.95,.5]].map(a=>({x:a[0],y:a[1],c:1}))].map(p=>({x:p.x,y:p.y,c:0})),
+  'Two blobs + outliers':()=>[...blobs([[.28,.3],[.72,.68]],120,.05),...Array.from({length:6},()=>({x:rand(.05,.95),y:rand(.05,.95),c:1}))].map(p=>({x:p.x,y:p.y,c:0})),
+  'Ring + outliers':()=>[...circles(110,.015).filter(p=>p.c===1),...[[.5,.5],[.52,.47],[.08,.08],[.92,.9]].map(a=>({x:a[0],y:a[1],c:1}))].map(p=>({x:p.x,y:p.y,c:0}))};
+const reg1=(n,f,sd)=>()=>Array.from({length:n},()=>{const x=rand(.04,.96);return{x,y:clamp(f(x)+randn()*sd,.02,.98),c:0}});
+const DS_REG_LIN={'Linear trend':reg1(40,x=>.15+.7*x,.05),'Curved':reg1(40,x=>.12+.8*x*x,.04),
+  'Linear + outliers':()=>[...reg1(35,x=>.15+.7*x,.04)(),{x:.9,y:.1,c:0},{x:.15,y:.9,c:0},{x:.8,y:.05,c:0}],'Very noisy':reg1(50,x=>.25+.5*x,.14)};
+const DS_REG_1D={'Sine wave':reg1(70,x=>.5+.3*Math.sin(2*Math.PI*1.3*x),.05),'Step function':reg1(60,x=>x<.35?.3:x<.7?.7:.45,.05),'Noisy line':reg1(60,x=>.2+.6*x,.1),'Bumpy':reg1(70,x=>.2+.5*Math.exp(-(((x-.3)/.1)**2))+.45*Math.exp(-(((x-.75)/.12)**2)),.04)};
+
+/* ================= PointsApp: shared scaffold for 2-D demos ================= */
+function PointsApp(root,o){
+  const P=Panel(root),S={pts:[],mouse:null,state:null};const names=Object.keys(o.datasets);const nc=o.classes||0;
+  const load=n=>{S.pts=o.datasets[n]().map(p=>({...p}))};
+  const api={P,S};
+  const refresh=()=>{S.state=o.build(S.pts,api);render();P.text(o.info?o.info(S.state,S.pts,api):'')};
+  const render=()=>{api.C.clear();o.draw&&o.draw(api,S.state,S.pts,S.mouse)};
+  api.refresh=refresh;api.render=render;api.updateInfo=()=>P.text(o.info?o.info(S.state,S.pts,api):'');
+  P.select('Dataset',names,names[0],n=>{load(n);refresh()});
+  const tools=nc?[...Array(nc).keys()].map(k=>[String(k),'Class '+String.fromCharCode(65+k),PAL[k]]).concat([['e','Erase']]):[['0','Add points',PAL[1]],['e','Erase']];
+  const tool=P.radio(tools,'0');
+  P.button('Clear',()=>{S.pts=[];refresh()});
+  o.ui&&o.ui(P,api);
+  api.C=P.canvas(480,480);if(o.second)api.C2=P.canvas(o.second.w||480,o.second.h||480,o.second.wide);
+  const C=api.C;
+  C.c.addEventListener('click',e=>{const p=C.pos(e);if(tool.get()==='e'){let bi=-1,bd=.05**2;S.pts.forEach((q,i)=>{const d=dist2(p,q);if(d<bd){bd=d;bi=i}});if(bi>=0)S.pts.splice(bi,1)}else S.pts.push({x:p.x,y:p.y,c:nc?+tool.get():0});refresh()});
+  if(o.hover){C.c.addEventListener('mousemove',e=>{S.mouse=C.pos(e);render()});C.c.addEventListener('mouseleave',()=>{S.mouse=null;render()})}
+  const ta=el('textarea',{placeholder:nc?'x,y,label  (one row per point; label optional; header rows are skipped)':'x,y  (one row per point; header rows are skipped)'});
+  const det=el('details',{},el('summary',{},'Use your own data (paste CSV)'),ta,el('button',{onclick:()=>{
+    const rows=ta.value.split(/\n/).map(l=>l.trim().split(/[,\t;]+/)).filter(r=>r.length>=2&&isFinite(+r[0])&&isFinite(+r[1])&&r[0]!==''&&r[1]!=='');
+    if(rows.length<3){alert('Need at least 3 numeric rows like: 1.2, 3.4, A');return}
+    const xs=rows.map(r=>+r[0]),ys=rows.map(r=>+r[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const lab=new Map();
+    S.pts=rows.map((r,i)=>{let c=0;if(nc&&r[2]!==undefined){const k=r[2].trim();if(!lab.has(k))lab.set(k,lab.size);c=Math.min(lab.get(k),nc-1)}return{x:(xs[i]-x0)/((x1-x0)||1)*.9+.05,y:(ys[i]-y0)/((y1-y0)||1)*.9+.05,c}});refresh()}},'Load into the demo'));
+  root.append(det);
+  load(names[0]);refresh();return api}
+
+/* ================= trees (used by tree + forest) ================= */
+const gini=(c,n)=>{let s=1;for(const k of c){const p=k/n;s-=p*p}return s};
+function buildTree(P,nc,o,d=0){
+  const n=P.length,cnt=new Array(nc).fill(0);for(const p of P)cnt[p.c]++;
+  const node={probs:cnt.map(c=>c/n),n};
+  if(d>=o.maxDepth||n<2*o.minLeaf||cnt.some(c=>c===n))return node;
+  const g0=gini(cnt,n);let best=null;const feats=o.mtry===1?[Math.random()<.5?'x':'y']:['x','y'];
+  for(const f of feats){const S=[...P].sort((a,b)=>a[f]-b[f]);const L=new Array(nc).fill(0),R=cnt.slice();
+    for(let i=0;i<n-1;i++){L[S[i].c]++;R[S[i].c]--;const nl=i+1,nr=n-nl;if(S[i][f]===S[i+1][f]||nl<o.minLeaf||nr<o.minLeaf)continue;const g=(nl*gini(L,nl)+nr*gini(R,nr))/n;if(!best||g<best.g)best={g,f,t:(S[i][f]+S[i+1][f])/2}}}
+  if(!best||best.g>=g0-1e-9)return node;
+  node.f=best.f;node.t=best.t;node.l=buildTree(P.filter(p=>p[best.f]<=best.t),nc,o,d+1);node.r=buildTree(P.filter(p=>p[best.f]>best.t),nc,o,d+1);return node}
+const predictTree=(t,x,y)=>{while(t.f)t=(t.f==='x'?x:y)<=t.t?t.l:t.r;return t.probs};
+function treeStats(t){if(!t.f)return{depth:0,leaves:1};const a=treeStats(t.l),b=treeStats(t.r);return{depth:1+Math.max(a.depth,b.depth),leaves:a.leaves+b.leaves}}
+function treeRules(t,ind='',out=[],names={x:'Feature 1',y:'Feature 2'},cls=k=>'ABCDEFGH'[k]){
+  if(out.length>14)return out;if(!t.f){const m=t.probs.indexOf(Math.max(...t.probs));out.push(ind+'→ class '+cls(m)+' ('+Math.round(100*t.probs[m])+'%, n='+t.n+')');return out}
+  out.push(ind+'if '+names[t.f]+' ≤ '+fmt(t.t,2)+':');treeRules(t.l,ind+'   ',out,names,cls);out.push(ind+'else:');treeRules(t.r,ind+'   ',out,names,cls);return out}
+const accuracy=(pts,pred)=>pts.length?pts.filter(p=>{const q=pred(p.x,p.y);return q.indexOf(Math.max(...q))===p.c}).length/pts.length:0;
+/* ================= content (from the reference PDF) ================= */
+const ALGOS=[];
+function A(id,name,kind,goals,attr,what,how,when,ex,watch,uses,tryit){ALGOS.push({id,n:ALGOS.length+1,name,kind,goals,attr:{i:attr[0],s:attr[1],l:attr[2],u:attr[3]},what,how,when,ex,watch,uses,tryit})}
+A('linreg','Linear Regression','Supervised · Regression',['num'],[3,3,3,0],
+'Models the relationship between one or more input variables and a continuous output by fitting a straight line or hyperplane through the data.',
+'It finds the line that minimizes the sum of squared differences between predicted and actual values (least squares). The output is a simple equation where the predicted value equals a weighted sum of inputs plus a constant.',
+['Predicting a continuous number such as price, temperature, revenue or demand','You need an interpretable model where each input’s effect is a clear coefficient','The relationship between inputs and output is roughly linear'],
+'A hospital EHR system predicts expected length of stay from admission vitals, lab values, and comorbidity scores so bed-management and discharge-planning teams can allocate resources in real time. A patient-facing app uses the same model to give recovering patients an estimated recovery timeline.',
+'Sensitive to outliers and assumes a linear relationship. Performs poorly when the real relationship is curved or inputs are highly correlated with each other.',
+[['Healthcare','Predict length of stay from admission vitals and labs.'],['Real estate','Estimate a home price from size, location and age.'],['Energy','Forecast electricity demand from temperature.'],['Agriculture','Estimate weight gain or yield from feed, weather and age.']],
+['Pick “Linear + outliers” and click a few points far from the line. Watch the slope swing.','Pick “Curved” and raise the degree. Then push it to 8 and look at the curve between points: that is overfitting.','Turn residuals on to see exactly what least squares is minimizing.']);
+A('logreg','Logistic Regression','Supervised · Classification',['cat'],[3,3,3,0],
+'Despite the name this is a classification algorithm. It predicts the probability that an input belongs to a category such as yes or no, spam or not spam.',
+'It takes a weighted sum of the inputs like linear regression then passes the result through a sigmoid function that squashes it into a probability between 0 and 1. A threshold often set at 0.5 converts that probability into a class label. Multiclass versions use softmax or one-versus-rest.',
+['Binary or simple multi-class classification problems','You need probability scores not just a label, for example 73 percent likely to churn','You want a fast interpretable baseline before trying more complex models'],
+'An EHR-integrated risk engine predicts 30-day hospital readmission probability from prior diagnoses, medications, social determinants, and recent vital trends, feeding both clinician alerts and a patient app that surfaces personalized post-discharge checklists and “call your doctor” prompts.',
+'Assumes a roughly linear relationship between inputs and the log-odds of the outcome. Struggles with complex non-linear boundaries between classes.',
+[['Healthcare','Readmission or no-show probability.'],['Finance','Probability a loan applicant defaults.'],['Marketing','Likelihood a customer churns or clicks.'],['Insurance','Chance a claim is fraudulent.']],
+['On “Two blobs” slide the threshold: the boundary moves but the probabilities do not.','On “Circles” a straight line fails. Turn on squared terms and watch a curved boundary appear.','Hover over the plot to read the predicted probability at any point.']);
+A('tree','Decision Trees','Supervised · Classification & Regression',['cat','num'],[3,3,2,0],
+'A flowchart-like model that splits data into branches based on feature values arriving at a decision or prediction at each leaf.',
+'At each node the algorithm picks the feature and threshold that best separates the data using measures such as Gini impurity or information gain then repeats the process on each resulting branch until a stopping condition is met.',
+['You need a model that is easy to explain to non-technical stakeholders','Data has a mix of numerical and categorical features','You want to capture non-linear relationships without heavy preprocessing'],
+'An emergency-department EHR triage module routes patients by answering sequential questions on temperature, blood pressure, oxygen saturation, and chief complaint, producing an urgency level that is also shown to the patient in a waiting-room app so they understand expected wait time.',
+'Prone to overfitting if left to grow too deep. Small changes in data can produce a very different tree which means high variance.',
+[['Healthcare','Triage rules clinicians can read and audit.'],['Banking','Transparent credit-approval rules.'],['Support','Route tickets by type and urgency.'],['Manufacturing','Diagnose which factors cause defects.']],
+['Raise max depth until training accuracy hits 100%, then look at the jagged boundary.','Click one stray point in the middle of a blob and see how the tree reshapes (high variance).','Read the plain-English rules printed under the chart.']);
+A('svm','Support Vector Machines (SVM)','Supervised · Classification & Regression',['cat','num'],[1,3,1,1],
+'Finds the boundary or hyperplane that best separates classes by maximizing the margin which is the distance between the boundary and the closest points from each class.',
+'SVM identifies the support vectors, the data points closest to the boundary, and positions the separating hyperplane to maximize the gap between them. For data that is not linearly separable kernel functions project it into a higher-dimensional space where a clean separation becomes possible.',
+['High-dimensional data such as text or genomic data where the number of features is large relative to the number of samples','Clear margin of separation is expected between classes','Moderate-sized datasets because SVMs scale poorly to very large ones'],
+'A radiology workflow inside the EHR classifies high-dimensional feature vectors extracted from chest X-rays or ECG signals to flag possible pneumonia or arrhythmia, while a patient app uses a lighter SVM on wearable-derived features to decide whether to recommend an urgent virtual visit.',
+'Does not scale well to very large datasets and requires careful tuning of the kernel and regularization parameters. Less popular now than gradient boosting for tabular data.',
+[['Genomics','Classify samples with thousands of gene features.'],['Text','Topic or sentiment classification.'],['Signals','Flag arrhythmias in ECG feature vectors.'],['Imaging','Classify extracted image features.']],
+['Use the RBF kernel on “Moons” and vary gamma: low is smooth, high memorizes points.','Lower C to allow a softer margin on “Overlapping blobs”.','Count the ringed support vectors: only they define the boundary.']);
+A('knn','K-Nearest Neighbors (KNN)','Supervised · Classification & Regression',['cat','num'],[2,3,1,0],
+'Classifies or predicts a value for a new data point by looking at the k most similar points already in the dataset and going with the majority vote or average.',
+'There is no real training phase. KNN stores the training data and at prediction time calculates the distance, usually Euclidean, from the new point to every stored point then takes the majority class or average value among the k closest. Approximate nearest-neighbor methods such as FAISS, HNSW or Annoy make this practical on larger data.',
+['Small to medium datasets where prediction speed is not critical','You expect similar things to behave similarly, as in recommendation-style problems','You want a simple intuitive baseline with no training step'],
+'A care-management module finds the k most similar historical patients (by labs, diagnoses, and demographics) to recommend evidence-based treatment pathways; a patient-facing medication-adherence app uses the same nearest-neighbor logic to surface “patients like you improved when they…” tips.',
+'Slow at prediction time on large datasets because it compares against every stored point. Sensitive to irrelevant features and to the scale of the data so features usually need to be normalized first.',
+[['Healthcare','“Patients like you” similarity lookups.'],['Retail','Recommend products bought by similar customers.'],['Real estate','Value a home from comparable sales.'],['Media','Find similar songs or articles.']],
+['Set k=1 and see the boundary hug every point. Slide k up and watch it smooth out.','Hover over the plot to see which k neighbors vote on that spot.','Add a lone point of one class inside the other: with small k it carves out an island.']);
+A('pca','Dimensionality Reduction (PCA and beyond)','Unsupervised · Preprocessing',['simplify'],[1,3,2,1],
+'A family of techniques, with Principal Component Analysis being the most common, that compress a large number of features into a smaller number while preserving as much of the meaningful variation in the data as possible. Non-linear methods such as t-SNE and UMAP are widely used for visualization.',
+'PCA finds new axes called principal components that are combinations of the original features and orders them so the first axis captures the most variance, the second captures the next most, and so on. Keeping only the top few components reduces dimensionality while losing minimal information. t-SNE and UMAP preserve local neighborhood structure and are preferred when the goal is a 2D or 3D plot of complex data.',
+['You have many correlated or redundant features and want to simplify the dataset','You need to visualize high-dimensional data in 2D or 3D','You want to speed up training or reduce noise before feeding data into another model'],
+'Genomics and multi-omics data stored in the EHR are reduced with PCA so clinicians can visualize patient clusters on a 2-D plot inside the chart. A patient app uses a lightweight UMAP embedding of daily symptom and wearable data to show the user how their trajectory compares with similar patients.',
+'The resulting components are combinations of original features and lose direct interpretability. PCA only captures linear relationships. t-SNE and UMAP are primarily for visualization not for downstream modeling because the embeddings are not stable across runs.',
+[['Genomics','Visualize thousands of gene measurements in 2-D.'],['Finance','Compress dozens of correlated indicators.'],['Sensors','Denoise many redundant signals.'],['ML pipelines','Speed up training on wide data.']],
+['Switch to “Nearly round”: PC1 and PC2 explain about the same variance, so there is little to compress.','Tick “Project onto PC1” to see how much information a single axis keeps.','In the scree chart, add hidden factors and see how many components are really needed.']);
+A('forest','Random Forest','Supervised · Classification & Regression',['cat','num'],[2,2,3,0],
+'An ensemble of many decision trees each trained on a random subset of the data and features whose predictions are combined by majority vote or average into a single more robust prediction.',
+'It builds dozens or hundreds of individual decision trees using random samples of rows, known as bagging, and random subsets of features at each split, then aggregates their outputs. Averaging over many imperfect decorrelated trees reduces the overfitting that a single deep tree is prone to.',
+['You want strong out-of-the-box accuracy on tabular data with minimal tuning','You need robustness to noise and outliers','You also want a sense of feature importance showing which inputs matter most'],
+'A population-health dashboard inside the EHR predicts which patients are at highest risk of developing complications from chronic conditions, ranking them for proactive outreach. The same model powers a patient app that displays a personal risk score and suggested lifestyle actions.',
+'Less interpretable than a single decision tree. It can be slower and more memory-intensive to train and deploy especially with hundreds of trees.',
+[['Healthcare','Rank patients by complication risk.'],['Banking','Fraud and credit scoring on tabular data.'],['Ecommerce','Predict purchase intent.'],['Ecology','Classify species from measurements.']],
+['Compare 1 tree to 50 trees on “Moons”: the boundary smooths out.','Watch the out-of-bag accuracy: an honest estimate with no separate test set.','Turn off “randomize features” and see how correlated trees help less.']);
+A('kmeans','K-Means Clustering','Unsupervised · Clustering',['group'],[2,3,3,0],
+'Groups data points into k clusters based on similarity without any pre-labeled categories to learn from.',
+'The algorithm picks k initial cluster centers, assigns every point to its nearest center, recalculates each center as the average of its assigned points, and repeats until the assignments stop changing.',
+['You want to discover natural groupings in unlabeled data','Customer segmentation, market research or exploratory analysis','You have a rough sense of how many groups k you expect or can test a few values'],
+'Health-system analysts cluster the entire patient population by utilization patterns, cost, and clinical complexity so care-management teams can design differentiated programs; a patient app places the individual into a “care persona” and tailors educational content and reminder cadence accordingly.',
+'You must choose k in advance, often via trial and error or the elbow method. It is sensitive to outliers and assumes clusters are roughly round and similarly sized.',
+[['Marketing','Customer segments for tailored campaigns.'],['Healthcare','Patient “care personas”.'],['Imaging','Colour quantization and compression.'],['Operations','Group stores or routes with similar behaviour.']],
+['Click Step repeatedly: one click assigns points, the next moves the centers.','Try “Moons” or “Circles”: K-means assumes round clusters and fails.','Use the elbow chart to pick k, then compare with the true number of blobs.']);
+A('nb','Naive Bayes','Supervised · Classification',['cat'],[2,3,3,2],
+'A probabilistic classifier based on Bayes theorem that predicts the class with the highest probability assuming all features are independent of each other, which is the naive part.',
+'For a new data point it calculates the probability of each possible class given the observed feature values, using the frequency of feature and class combinations seen in training data, and picks the class with the highest resulting probability.',
+['Text classification tasks such as spam filtering, sentiment analysis or topic tagging','You need a fast lightweight model that performs well even with relatively little training data','The independence assumption, while technically wrong, does not hurt results much for the task at hand'],
+'An EHR natural-language-processing pipeline classifies free-text clinical notes into problem-list codes or flags possible adverse drug events. A patient symptom-checker chatbot uses a lightweight Naive Bayes model on reported symptoms to suggest the most probable next action (self-care vs. virtual visit vs. ER).',
+'The independence assumption is rarely true in practice which can distort probability estimates even when the final classification is still correct.',
+[['Email','Spam filtering.'],['Healthcare','Tag clinical notes or route symptom reports.'],['Support','Classify tickets by topic.'],['Social','Sentiment analysis.']],
+['Type “free prize now” and see which words push toward spam.','Add your own training sentence with the buttons and watch the model change.','Set smoothing to nearly 0 and test a word the model never saw.']);
+A('gboost','Gradient Boosting (XGBoost, LightGBM, CatBoost)','Supervised · Classification & Regression',['num','cat'],[1,2,3,0],
+'An ensemble of decision trees built sequentially. Each new tree is trained specifically to correct the errors of the trees before it. Modern implementations include XGBoost, LightGBM and CatBoost.',
+'It starts with a simple prediction, measures the errors or residuals, then trains a new tree to predict those errors and adds a scaled-down version of that tree’s predictions to the running total. Repeating this hundreds of times gradually boosts accuracy. CatBoost handles categorical features natively and often needs less preprocessing.',
+['Tabular data competitions and production systems where top accuracy matters','You have the time and compute budget to tune more hyperparameters than Random Forest needs','Structured tabular business data such as pricing, risk or ranking problems'],
+'A revenue-cycle and clinical-operations model predicts no-show probability and expected resource use for upcoming appointments. A patient scheduling app uses the same model to offer the patient the appointment slots most likely to be kept and to send optimally timed reminders.',
+'Easier to overfit than Random Forest if not tuned carefully, especially learning rate, tree depth and number of rounds. Trains sequentially so it is slower to train than a random forest of similar size.',
+[['Operations','Appointment no-show and demand prediction.'],['Finance','Credit risk and pricing.'],['Search','Ranking results.'],['Insurance','Claim severity.']],
+['Drag rounds up and watch the test error (second chart) fall, then rise: overfitting.','Lower the learning rate and notice you need more rounds for the same fit.','Try depth 1 (stumps) on “Step function”.']);
+A('nn','Neural Networks and Deep Learning','Mostly Supervised · Classification, Regression and more',['num','cat'],[0,0,3,3],
+'Layers of interconnected neurons that each apply a weighted transformation and a non-linear activation function allowing the network to learn very complex patterns. Modern variants include convolutional networks for images, recurrent networks for sequences and transformers for language, vision and increasingly tabular data.',
+'Data passes through successive layers each transforming it further until the final layer produces a prediction. During training the network compares its prediction to the true answer and adjusts every weight slightly via backpropagation to reduce the error. This is repeated over many passes through the data. Transformers use attention mechanisms to weigh the importance of different parts of the input.',
+['Unstructured data such as images, audio, video or free text','You have a large amount of training data and enough compute','Very complex non-linear patterns that simpler models cannot capture'],
+'A deep-learning model running on the EHR image archive detects diabetic retinopathy or pulmonary nodules. A patient-facing app uses a smaller on-device network for continuous arrhythmia detection from smartwatch ECG strips and NLP for conversational triage chat.',
+'Needs large amounts of data and compute. Harder to interpret, often called a black box, and more prone to overfitting on small datasets than simpler models.',
+[['Imaging','Detect disease in scans.'],['Language','Chat, translation, summarization.'],['Audio','Speech recognition.'],['Wearables','Arrhythmia detection from ECG.']],
+['Train on “Spiral” with 2 hidden units, then 12. Capacity matters.','Pick “XOR”: no straight line works, but a tiny network solves it in seconds.','Raise the learning rate until training becomes unstable.']);
+A('hier','Hierarchical Clustering','Unsupervised · Clustering',['group'],[3,3,0,0],
+'Builds a tree of clusters known as a dendrogram by either progressively merging the closest points or clusters together or by progressively splitting one big cluster apart.',
+'In the common agglomerative version every point starts as its own cluster. The two closest clusters are merged repeatedly until only one remains. Cutting the resulting tree at a chosen height gives you any number of clusters without deciding k in advance.',
+['You do not know how many clusters k to expect ahead of time','You want to see the full nested structure of how groups relate to each other','Smaller datasets since they are more computationally expensive than K-Means'],
+'Researchers and quality teams build hierarchical clusters of patient phenotypes from longitudinal EHR data to reveal subtypes of heart failure or diabetes that respond differently to therapy. A patient research-portal app lets consented users see where they sit in the hierarchy and which studies match their profile.',
+'Computationally expensive on large datasets and does not scale as well as K-Means. Once two points are merged that decision cannot be undone later in the process.',
+[['Biology','Gene expression and phylogenetic trees.'],['Healthcare','Patient phenotype subtypes.'],['Marketing','Nested customer segments.'],['Documents','Topic taxonomies.']],
+['Click the dendrogram to cut at a different height.','Switch linkage to “single” on “Moons” and see it trace the crescents.','Compare “ward” and “complete” on stretched blobs.']);
+A('reg','Ridge, Lasso and Elastic Net Regularization','Supervised · Regression enhancement',['num','cat'],[3,3,3,0],
+'Not a standalone algorithm so much as a modification to linear or logistic regression that discourages the model from relying too heavily on any one feature, thereby reducing overfitting. Elastic Net combines the strengths of both Ridge and Lasso.',
+'Both Ridge and Lasso add a penalty term to the model’s error function based on the size of the coefficients. Ridge, also called L2, shrinks all coefficients toward zero without eliminating them. Lasso, also called L1, can shrink some coefficients all the way to zero, effectively performing feature selection. Elastic Net mixes the two penalties and is often more stable when features are highly correlated.',
+['You have many features, some possibly irrelevant or highly correlated','Your linear or logistic regression model is overfitting the training data','You want automatic feature selection alongside prediction, especially with Lasso or Elastic Net'],
+'When building a high-dimensional risk model from hundreds of EHR-derived features (labs, medications, social determinants, claims), Elastic Net automatically selects the most predictive subset while keeping the model stable. The resulting sparse model is exposed to clinicians as an interpretable risk score and to patients as a simple “what drives my score” explanation.',
+'Requires tuning a regularization strength parameter. Ridge will not perform feature selection on its own and Lasso can behave erratically when features are highly correlated with each other. Elastic Net usually mitigates that issue.',
+[['Healthcare','Sparse risk scores from hundreds of lab and claims features.'],['Genomics','Select a handful of genes from thousands.'],['Finance','Stable factor models.'],['Marketing','Find the few drivers of response.']],
+['Pick OLS and look at test error, then switch to Ridge and increase lambda.','With Lasso, slide lambda up and watch coefficients hit exactly zero.','Compare with the true coefficients (diamonds): which method recovers them best?']);
+A('rl','Reinforcement Learning','Learning Paradigm · Sequential Decision-Making',['reward'],[0,0,2,1],
+'A different learning style entirely. Instead of learning from a fixed dataset of examples an agent learns by taking actions in an environment and receiving rewards or penalties, gradually improving its behavior through trial and error.',
+'The agent observes the current state of its environment, takes an action and receives a reward that may be positive or negative. Over many repeated attempts it updates its strategy or policy to favor actions that lead to higher long-term reward, balancing exploring new actions against exploiting ones it already knows work well. Modern practice also includes offline reinforcement learning that learns from logged data without further interaction.',
+['Problems that unfold as a sequence of decisions not a single prediction','You have or can simulate an environment that can give feedback on actions','Games, robotics, resource allocation or systems that need to adapt over time'],
+'An adaptive treatment-recommendation engine learns optimal sequencing of interventions (medication titration, lifestyle coaching intensity, referral timing) from historical EHR trajectories and simulated outcomes. A patient engagement app uses the same policy to decide when to send a gentle nudge, a coaching message, or an escalation to a human nurse.',
+'Often needs a huge number of trial-and-error attempts to learn well which is expensive or risky in the real world. You cannot crash a self-driving car millions of times to teach it. Results can also be unstable and hard to reproduce.',
+[['Robotics','Learn to walk or grasp in simulation.'],['Operations','Dynamic pricing and inventory.'],['Healthcare','When to nudge or escalate a patient.'],['Games','Board games and video games.']],
+['Train 100 episodes and watch arrows form from the goal outward.','Set epsilon to 0 early: the agent may never discover the goal (no exploration).','Turn on slippery moves and see the policy become more cautious around pits.']);
+A('assoc','Association Rule Mining (Apriori and variants)','Unsupervised · Pattern Discovery',['basket'],[3,2,3,0],
+'Finds if-this-then-that relationships between items that frequently occur together, most famously in shopping-basket data where customers who buy X also tend to buy Y.',
+'The algorithm scans transaction data to find combinations of items that appear together more often than chance would suggest then ranks these combinations using measures such as support, which is how often the combination occurs, confidence, which is how often Y follows X, and lift, which is how much more likely Y is when X is present compared to Y on its own.',
+['Market-basket analysis for retail or e-commerce: deciding what to bundle, discount or place nearby','Recommendation systems based on co-occurrence rather than user similarity','You have transactional data such as orders, baskets, clickstreams or session logs'],
+'Pharmacy and quality teams mine co-occurrence patterns in medication and diagnosis data to surface potentially harmful drug–drug or drug–disease combinations that should trigger EHR alerts. A patient medication-list app surfaces “patients who take these two drugs often also need…” educational cards.',
+'Can generate an overwhelming number of rules on large datasets, many of them trivial or coincidental, and requires careful filtering by support, confidence and lift to surface genuinely useful patterns.',
+[['Retail','Bundles and shelf placement.'],['Healthcare','Drug–drug co-occurrence alerts.'],['Web','Pages visited together.'],['Banking','Products held together.']],
+['Drop minimum support to 1% and watch the rule count explode.','Raise minimum lift: confidence alone can mislead for very popular items.','Paste your own baskets, one per line, items separated by commas.']);
+A('ts','Time-Series Models (ARIMA, Prophet and modern alternatives)','Supervised · Forecasting',['time'],[2,3,3,0],
+'A family of models built specifically to forecast future values of a metric that is measured repeatedly over time, explicitly accounting for trend, seasonality and the fact that today’s value is related to yesterday’s. Modern practice also includes gradient boosting on lagged features and specialized neural architectures.',
+'Classical models like ARIMA describe a value as a function of its own past values and past forecast errors after removing trend and seasonal patterns. Newer tools like Prophet decompose a series into trend, seasonality and holiday or event effects, fit each piece and recombine them into a forecast with confidence intervals. Gradient boosting on carefully engineered lag and calendar features often matches or beats classical methods on many business series.',
+['Forecasting sales, web traffic, stock levels or other metrics tracked over time','The data has trend or seasonal patterns, for example higher sales every December','You need not just a forecast but a sense of uncertainty around it'],
+'An inpatient monitoring system forecasts the next several hours of vital-sign trajectories so rapid-response teams can be pre-positioned. A patient remote-monitoring app forecasts glucose, blood-pressure, or symptom trajectories and alerts both the patient and the care team when the projected path leaves the safe zone.',
+'Assumes future patterns resemble past patterns so it struggles with sudden shocks such as a pandemic, a viral moment or a new competitor. The most classical time-series models also assume a single value evolving over time, not many interacting variables.',
+[['Retail','Demand and inventory planning.'],['Healthcare','Census and glucose forecasting.'],['Energy','Load forecasting.'],['SaaS','Traffic and revenue.']],
+['Tick “inject a shock” to see every model fail when the future stops resembling the past.','Make seasonality stronger and compare seasonal naive with the others.','Increase noise: the forecast band should widen.']);
+A('iforest','Isolation Forest','Unsupervised · Anomaly Detection',['anomaly'],[1,2,3,0],
+'Detects anomalies or outliers by isolating them through random partitioning of the feature space. Anomalies require fewer partitions to isolate than normal points.',
+'The algorithm builds an ensemble of isolation trees. Each tree randomly selects a feature and a split value between the min and max of that feature. Points that land in short paths are more likely to be anomalies because they were easy to separate from the rest of the data. The average path length across trees becomes the anomaly score.',
+['Fraud detection, network intrusion monitoring or equipment failure prediction','You have mostly normal data and want to flag rare unusual events','You prefer an unsupervised approach that does not need labeled anomalies'],
+'A continuous anomaly-detection service running on streaming EHR and device data flags unusual combinations of labs, vitals, and medication administrations that may indicate early sepsis or data-entry error. A patient wearable app uses the same technique to highlight days when activity, sleep, or heart-rate patterns deviate sharply from the individual’s baseline.',
+'Performance can degrade when anomalies form dense clusters of their own. Feature scaling and the choice of contamination rate still matter. Results are not always easy to explain to non-technical stakeholders.',
+[['Finance','Fraud and unusual transactions.'],['Security','Network intrusion.'],['Manufacturing','Early equipment failure.'],['Healthcare','Unusual lab and vitals combinations.']],
+['Add a point far from the crowd: it lights up red immediately.','Add a dense little cluster of “anomalies” and see the method struggle.','Change the contamination slider to decide how many points to flag.']);
+A('dbscan','DBSCAN and HDBSCAN','Unsupervised · Clustering',['group','anomaly'],[2,2,2,0],
+'Density-based clustering methods that find groups of arbitrary shape and automatically treat sparse regions as noise. HDBSCAN extends the idea to varying density and removes the need to choose a single global density threshold.',
+'DBSCAN requires two parameters: a neighborhood radius and a minimum number of points. Core points have enough neighbors within the radius. Clusters grow by connecting core points that are reachable from each other. Points that never join a dense region are labeled noise. HDBSCAN builds a hierarchy of density-based clusters and extracts a flat partitioning that adapts to local density.',
+['Clusters are expected to have irregular shapes or varying density','You want automatic noise detection rather than forcing every point into a cluster','You prefer not to specify the number of clusters in advance'],
+'Geospatial and utilization analysts cluster emergency-department visits and hospital admissions to identify hotspots and atypical care-seeking patterns. A patient navigation app uses density-based clustering of local clinic and pharmacy locations to recommend the nearest accessible resources while treating sparse rural points as noise rather than forcing them into clusters.',
+'DBSCAN is sensitive to the choice of radius and minimum points. High-dimensional data can make distance-based density less meaningful. HDBSCAN is usually more robust but still requires care with the minimum cluster size parameter.',
+[['Geospatial','Crime or ED-visit hotspots.'],['Healthcare','Atypical care-seeking patterns.'],['IoT','Find clusters of sensor readings and drop noise.'],['Retail','Store-location clusters.']],
+['Run it on “Moons”, where K-means failed.','Shrink eps until everything becomes noise; grow it until everything merges.','Hover to draw the eps circle around any point.']);
+A('gmm','Gaussian Mixture Models (GMM)','Unsupervised · Clustering and Density Estimation',['group','anomaly'],[2,2,2,0],
+'Models the data as a mixture of several Gaussian distributions. Each point receives a soft probability of belonging to each component rather than a hard cluster assignment.',
+'The algorithm alternates between estimating the probability that each point belongs to each Gaussian component and updating the mean, covariance and weight of every component. This is an instance of the Expectation-Maximization procedure. After convergence each component can be treated as a cluster and the fitted density can be used for anomaly scoring or generation.',
+['You want soft or probabilistic cluster membership','Clusters are roughly elliptical and may overlap','You also need a generative density model of the data'],
+'A soft-clustering model represents each patient as a mixture of latent health states (stable chronic disease, acute exacerbation, recovery, etc.) so the EHR can display probabilistic state membership and recommended actions. A patient app shows the same soft membership as a simple “current focus areas” visualization and adjusts content accordingly.',
+'You must choose the number of components. The method can be sensitive to initialization and may converge to poor local optima. High-dimensional data requires careful regularization of the covariance matrices.',
+[['Healthcare','Patients as mixtures of health states.'],['Speech','Speaker modelling.'],['Finance','Regime detection.'],['Anomaly detection','Low-density points are unusual.']],
+['Press Step and watch ellipses stretch to fit the data.','Use “Stretched blobs”: unlike K-means, GMM fits tilted ellipses.','Hover over a point in the overlap zone to read its soft memberships.']);
+A('ocsvm','One-Class SVM and Local Outlier Factor','Unsupervised · Anomaly Detection',['anomaly'],[1,3,1,0],
+'Two complementary approaches to anomaly detection. One-Class SVM learns a boundary around the normal data. Local Outlier Factor scores points by how isolated they are relative to their local neighborhood.',
+'One-Class SVM finds a hyperplane or hypersphere that encloses the majority of the training points in a high-dimensional feature space leaving outliers outside the boundary. Local Outlier Factor computes the local density of each point and compares it with the densities of its neighbors. Points whose density is much lower than their neighbors receive high outlier scores.',
+['You have a clean set of normal examples and want to detect deviations','Local density variations matter more than global distance from the center','You need an alternative or complement to Isolation Forest'],
+'A one-class model trained only on “normal” longitudinal trajectories from healthy or well-managed patients raises an alert when a new patient’s path leaves the learned boundary (early decompensation, possible adverse event). Local Outlier Factor is used inside a patient remote-monitoring app to score individual days relative to the user’s own local neighborhood of recent days, surfacing subtle but clinically meaningful deviations.',
+'One-Class SVM can be sensitive to the choice of kernel and nu parameter. Local Outlier Factor is computationally heavier on large data and its scores are not always comparable across different regions of the feature space.',
+[['Healthcare','Early decompensation from normal trajectories.'],['Manufacturing','Equipment drifting from normal.'],['Security','Unusual login behaviour.'],['Monitoring','Odd days vs a user’s own baseline.']],
+['Use “Two blobs + outliers”: LOF handles different densities, the OC-SVM boundary encloses both.','Lower nu to enclose more points; raise it to flag more.','Compare gamma: small gives one smooth blob, large wraps every point.']);
+
+const BYID=Object.fromEntries(ALGOS.map(a=>[a.id,a]));
+const GOALS=[
+ {id:'num',t:'Predict a NUMBER',h:'price, demand, temperature…',try:['linreg','reg','gboost','nn'],also:['forest','svm','knn','tree']},
+ {id:'cat',t:'Predict a CATEGORY',h:'yes/no, spam, fraud…',try:['logreg','tree','forest','svm','knn','nb'],also:['gboost','nn']},
+ {id:'group',t:'Find NATURAL GROUPS',h:'in unlabeled data',try:['kmeans','hier'],also:['dbscan','gmm']},
+ {id:'simplify',t:'Simplify / compress FEATURES',h:'many columns → few',try:['pca'],also:[]},
+ {id:'basket',t:'Find items that OCCUR TOGETHER',h:'basket data',try:['assoc'],also:[]},
+ {id:'time',t:'Predict future values along TIME',h:'forecasting',try:['ts'],also:['gboost']},
+ {id:'reward',t:'Learn by TRIAL & REWARD',h:'an agent acts, gets feedback',try:['rl'],also:[]},
+ {id:'anomaly',t:'Spot UNUSUAL cases',h:'outliers, fraud, faults',try:['iforest','ocsvm'],also:['dbscan','gmm']}];
+const CROSS=[
+ ['Feature handling and leakage','Most algorithms benefit from sensible scaling of numeric features, careful encoding of categoricals and explicit handling of missing values. Always check that no information from the future or from the target itself has leaked into the training features. Leakage is one of the most common sources of overly optimistic results that collapse in production.'],
+ ['Evaluation beyond accuracy','For classification prefer precision, recall, F1 or area under the ROC or precision-recall curve, especially when classes are imbalanced. For ranking use NDCG or MAP. For forecasting use MAE, RMSE or quantile loss and always examine residuals over time. A single scalar metric rarely tells the whole story.'],
+ ['Interpretation and explainability','When stakeholders need to understand why a prediction was made consider SHAP values, partial dependence plots or simple surrogate models. Tree-based ensembles and linear models remain easier to explain than deep networks. Document the limitations of any explanation method you use.'],
+ ['Monitoring and concept drift','Once a model is in production the statistical relationship between inputs and target can change. Monitor input distributions, prediction distributions and key performance metrics over time. Retrain or alert when drift exceeds acceptable thresholds. Time-series and online learning methods can help but no model stays optimal forever without attention.'],
+ ['Hyperparameter tuning and AutoML','Random search, Bayesian optimization or successive halving usually beat pure grid search. For many tabular problems modern AutoML tools can produce competitive baselines quickly. Still keep a simple well-understood model in the comparison so you know how much complexity is actually buying you.']];
+/* ================= demos 1-10 ================= */
+const DEMOS={};
+
+/* 1 Linear regression */
+DEMOS.linreg=root=>{
+  let deg,res;
+  const fit=(pts,d)=>{if(pts.length<=d)return null;const A=[],b=[];for(let i=0;i<=d;i++){A.push([]);for(let j=0;j<=d;j++){let s=0;for(const p of pts)s+=Math.pow((p.x-.5)*2,i+j);A[i].push(s)}let sy=0;for(const p of pts)sy+=p.y*Math.pow((p.x-.5)*2,i);b.push(sy)}for(let i=0;i<=d;i++)A[i][i]+=1e-9;return solveLin(A,b)};
+  const ev=(w,x)=>{let s=0;const t=(x-.5)*2;for(let k=0;k<w.length;k++)s+=w[k]*Math.pow(t,k);return s};
+  PointsApp(root,{datasets:DS_REG_LIN,
+    ui:(P,api)=>{deg=P.slider('Polynomial degree',1,8,1,1,api.refresh);res=P.check('Show residuals',true,()=>api.render())},
+    build:pts=>{const d=deg.get();const w=fit(pts,d);if(!w)return null;const m=mean(pts.map(p=>p.y));let ssr=0,sst=0;for(const p of pts){ssr+=(p.y-ev(w,p.x))**2;sst+=(p.y-m)**2}return{w,d,r2:1-ssr/(sst||1),rmse:Math.sqrt(ssr/pts.length)}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(s){if(res.get())for(const p of pts){g.strokeStyle='rgba(192,57,43,.6)';g.lineWidth=1.5;g.beginPath();g.moveTo(C.X(p.x),C.Y(p.y));g.lineTo(C.X(p.x),C.Y(clamp(ev(s.w,p.x),-.5,1.5)));g.stroke()}
+      g.beginPath();for(let i=0;i<=200;i++){const x=i/200,y=clamp(ev(s.w,x),-.5,1.5);i?g.lineTo(C.X(x),C.Y(y)):g.moveTo(C.X(x),C.Y(y))}g.strokeStyle=PAL[0];g.lineWidth=3;g.stroke()}
+      drawPts(C,pts,{color:()=>PAL[1]})},
+    info:s=>!s?'Add more points (need more points than the polynomial degree).':'<b>R²</b> = '+fmt(s.r2)+' &nbsp; <b>RMSE</b> = '+fmt(s.rmse)+(s.d===1?' &nbsp; <code>y = '+fmt(2*s.w[1])+'·x + '+fmt(s.w[0]-s.w[1])+'</code> (plot units)':' &nbsp; degree '+s.d+' polynomial. R² on training data always rises with degree; that does not mean the model is better.')});
+};
+
+/* 2 Logistic regression */
+DEMOS.logreg=root=>{
+  let thr,poly;
+  const feat=(x,y,p)=>{const a=(x-.5)*3,b=(y-.5)*3;return p?[a,b,a*a,a*b,b*b]:[a,b]};
+  PointsApp(root,{classes:2,datasets:DS_CLASS,hover:true,
+    ui:(P,api)=>{poly=P.check('Add squared terms',false,api.refresh);thr=P.slider('Decision threshold',.05,.95,.05,.5,api.refresh)},
+    build:(pts,api)=>{const p=poly.get(),t=thr.get();const X=pts.map(q=>feat(q.x,q.y,p)),y=pts.map(q=>q.c>0?1:0);const d=X.length?X[0].length:(p?5:2);const w=new Float64Array(d);let b=0;
+      if(pts.length&&y.some(v=>v)&&y.some(v=>!v)){for(let it=0;it<500;it++){const gw=new Float64Array(d);let gb=0;for(let i=0;i<X.length;i++){let z=b;for(let k=0;k<d;k++)z+=w[k]*X[i][k];const e=sigmoid(z)-y[i];for(let k=0;k<d;k++)gw[k]+=e*X[i][k];gb+=e}for(let k=0;k<d;k++)w[k]-=.5*(gw[k]/X.length+.001*w[k]);b-=.5*gb/X.length}}
+      const sh=Math.log(t/(1-t));const prob=(x,yy)=>{const f=feat(x,yy,p);let z=b;for(let k=0;k<d;k++)z+=w[k]*f[k];return sigmoid(z)};
+      const pred=(x,yy)=>{const q=sigmoid(Math.log(prob(x,yy)/(1-prob(x,yy)+1e-12)+1e-12)-sh);return[1-q,q]};
+      return{w,b,pred,prob,layer:regionLayer(api.C,pred),acc:accuracy(pts,pred)}},
+    draw:(api,s,pts,m)=>{const C=api.C;showLayer(C,s.layer);drawPts(C,pts);if(m){label(C.ctx,'P(class B) = '+fmt(s.prob(m.x,m.y),2),C.X(m.x)+10,C.Y(m.y)-10,{bg:cssv('--panel')})}},
+    info:s=>'<b>Training accuracy</b> '+fmt(100*s.acc,1)+'% &nbsp; weights: <code>'+Array.from(s.w).map(v=>fmt(v,2)).join(', ')+'</code> &nbsp; bias '+fmt(s.b,2)});
+};
+
+/* 3 Decision tree */
+DEMOS.tree=root=>{
+  let md,ml;
+  PointsApp(root,{classes:2,datasets:DS_CLASS,
+    ui:(P,api)=>{md=P.slider('Max depth',1,10,1,3,api.refresh);ml=P.slider('Min samples per leaf',1,15,1,1,api.refresh)},
+    build:(pts,api)=>{if(!pts.length)return null;const t=buildTree(pts,2,{maxDepth:md.get(),minLeaf:ml.get()});const pred=(x,y)=>predictTree(t,x,y);return{t,layer:regionLayer(api.C,pred),acc:accuracy(pts,pred),st:treeStats(t)}},
+    draw:(api,s,pts)=>{showLayer(api.C,s&&s.layer);drawPts(api.C,pts)},
+    info:s=>s?'<b>Depth</b> '+s.st.depth+' &nbsp; <b>Leaves</b> '+s.st.leaves+' &nbsp; <b>Training accuracy</b> '+fmt(100*s.acc,1)+'%<pre>'+treeRules(s.t).join('\n')+(treeRules(s.t).length>14?'\n…':'')+'</pre>':'Add some points.'});
+};
+
+/* 4 SVM */
+function trainSVM(X,y,C,kern){
+  const n=X.length,K=Array.from({length:n},()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=i;j<n;j++)K[i][j]=K[j][i]=kern(X[i],X[j]);
+  const a=new Float64Array(n);let b=0,passes=0,it=0;const f=i=>{let s=b;for(let k=0;k<n;k++)if(a[k]>0)s+=a[k]*y[k]*K[k][i];return s};
+  while(passes<4&&it<50){let ch=0;for(let i=0;i<n;i++){const Ei=f(i)-y[i];if((y[i]*Ei<-1e-3&&a[i]<C)||(y[i]*Ei>1e-3&&a[i]>0)){let j=Math.floor(Math.random()*(n-1));if(j>=i)j++;const Ej=f(j)-y[j],ai=a[i],aj=a[j];let L,H;if(y[i]!==y[j]){L=Math.max(0,aj-ai);H=Math.min(C,C+aj-ai)}else{L=Math.max(0,ai+aj-C);H=Math.min(C,ai+aj)}if(L===H)continue;const eta=2*K[i][j]-K[i][i]-K[j][j];if(eta>=0)continue;const ajn=clamp(aj-y[j]*(Ei-Ej)/eta,L,H);if(Math.abs(ajn-aj)<1e-5)continue;const ain=ai+y[i]*y[j]*(aj-ajn);
+    const b1=b-Ei-y[i]*(ain-ai)*K[i][i]-y[j]*(ajn-aj)*K[i][j],b2=b-Ej-y[i]*(ain-ai)*K[i][j]-y[j]*(ajn-aj)*K[j][j];a[i]=ain;a[j]=ajn;b=(ain>0&&ain<C)?b1:(ajn>0&&ajn<C)?b2:(b1+b2)/2;ch++}}passes=ch?0:passes+1;it++}
+  const sv=[];for(let i=0;i<n;i++)if(a[i]>1e-6)sv.push({x:X[i],ay:a[i]*y[i],i});
+  return{sv,b,f:x=>{let s=b;for(const v of sv)s+=v.ay*kern(v.x,x);return s}}}
+DEMOS.svm=root=>{
+  let kn,Cs,gs;
+  PointsApp(root,{classes:2,datasets:DS_CLASS,
+    ui:(P,api)=>{kn=P.select('Kernel',[['lin','Linear'],['rbf','RBF'],['poly','Polynomial (deg 3)']],'rbf',api.refresh);Cs=P.slider('C (penalty)',.1,50,.1,5,api.refresh);gs=P.slider('Gamma (RBF)',.1,10,.1,1.5,api.refresh)},
+    build:(pts,api)=>{const sc=p=>[(p.x-.5)*3,(p.y-.5)*3];const dot=(u,v)=>u[0]*v[0]+u[1]*v[1];const g=gs.get();
+      const kern=kn.get()==='lin'?dot:kn.get()==='rbf'?(u,v)=>Math.exp(-g*((u[0]-v[0])**2+(u[1]-v[1])**2)):(u,v)=>Math.pow(1+dot(u,v),3);
+      const y=pts.map(p=>p.c>0?1:-1);if(pts.length<2||!y.includes(1)||!y.includes(-1))return null;
+      const m=trainSVM(pts.map(sc),y,Cs.get(),kern);const pred=(x,yy)=>{const s=sigmoid(2*m.f(sc({x,y:yy})));return[1-s,s]};
+      return{m,layer:regionLayer(api.C,pred,7),acc:accuracy(pts,pred),sv:m.sv.map(v=>pts[v.i])}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(s)showLayer(C,s.layer);drawPts(C,pts);if(s)for(const p of s.sv){g.beginPath();g.arc(C.X(p.x),C.Y(p.y),9,0,7);g.lineWidth=2;g.strokeStyle=cssv('--ink');g.stroke()}},
+    info:s=>s?'<b>Support vectors</b> '+s.sv.length+' (ringed) &nbsp; <b>Training accuracy</b> '+fmt(100*s.acc,1)+'%':'Add points of both classes.'});
+};
+
+/* 5 KNN */
+DEMOS.knn=root=>{
+  let ks;
+  const near=(pts,x,y,k)=>pts.map(p=>({p,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d).slice(0,k);
+  PointsApp(root,{classes:2,datasets:DS_CLASS,hover:true,
+    ui:(P,api)=>{ks=P.slider('k (neighbors)',1,25,1,5,api.refresh)},
+    build:(pts,api)=>{if(!pts.length)return null;const k=Math.min(ks.get(),pts.length);const pred=(x,y)=>{const c=[0,0];for(const n of near(pts,x,y,k))c[n.p.c]++;return[c[0]/k,c[1]/k]};return{k,pred,layer:regionLayer(api.C,pred,8)}},
+    draw:(api,s,pts,m)=>{const C=api.C,g=C.ctx;if(!s)return;showLayer(C,s.layer);if(m){const nn=near(pts,m.x,m.y,s.k);g.strokeStyle=cssv('--ink');g.globalAlpha=.5;for(const n of nn){g.beginPath();g.moveTo(C.X(m.x),C.Y(m.y));g.lineTo(C.X(n.p.x),C.Y(n.p.y));g.stroke()}g.globalAlpha=1;const v=[0,0];nn.forEach(n=>v[n.p.c]++);label(g,'votes A:'+v[0]+'  B:'+v[1],C.X(m.x)+10,C.Y(m.y)-10,{bg:cssv('--panel')})}drawPts(C,pts)},
+    info:s=>s?'k = '+s.k+'. Hover over the plot to see which neighbors vote.':'Add some points.'});
+};
+
+/* 6 PCA */
+DEMOS.pca=root=>{
+  let proj,nf,noise,Z,Wl,E;const gen=()=>{Z=Array.from({length:200},()=>Array.from({length:4},randn));Wl=Array.from({length:4},()=>Array.from({length:8},()=>randn()));E=Array.from({length:200},()=>Array.from({length:8},randn))};gen();
+  const rot=(f)=>()=>f().map(p=>clampP({...p}));
+  const DS={'Correlated':()=>Array.from({length:70},()=>{const t=randn()*.16;return clampP({x:.5+t+randn()*.04,y:.5+.8*t+randn()*.05,c:0})}),
+    'Tilted & elongated':()=>Array.from({length:70},()=>{const t=randn()*.2,s=randn()*.04,a=-.6;return clampP({x:.5+t*Math.cos(a)-s*Math.sin(a),y:.5+t*Math.sin(a)+s*Math.cos(a),c:0})}),
+    'Nearly round':()=>Array.from({length:70},()=>clampP({x:.5+randn()*.12,y:.5+randn()*.11,c:0}))};
+  PointsApp(root,{datasets:DS,second:{w:480,h:480},
+    ui:(P,api)=>{proj=P.check('Project onto PC1',true,()=>api.render());nf=P.slider('Hidden factors (scree demo)',1,4,1,2,api.refresh);noise=P.slider('Noise (scree demo)',.1,2,.1,.5,api.refresh)},
+    build:pts=>{if(pts.length<3)return null;const mx=mean(pts.map(p=>p.x)),my=mean(pts.map(p=>p.y));let a=0,b=0,c=0;for(const p of pts){a+=(p.x-mx)**2;b+=(p.x-mx)*(p.y-my);c+=(p.y-my)**2}a/=pts.length;b/=pts.length;c/=pts.length;const e=jacobiEig([[a,b],[b,c]]);
+      const f=nf.get(),nz=noise.get(),X=Z.map((z,i)=>Array.from({length:8},(_,j)=>{let s=0;for(let k=0;k<f;k++)s+=z[k]*Wl[k][j];return s+nz*E[i][j]}));const mu=Array.from({length:8},(_,j)=>mean(X.map(r=>r[j])));const sd=mu.map((m,j)=>Math.sqrt(mean(X.map(r=>(r[j]-m)**2)))||1);
+      const R=Array.from({length:8},(_,i)=>Array.from({length:8},(_,j)=>mean(X.map(r=>(r[i]-mu[i])/sd[i]*(r[j]-mu[j])/sd[j]))));const ev=jacobiEig(R).vals;
+      return{mx,my,e,scree:ev.map(v=>Math.max(v,0))}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(s){const[l1,l2]=s.e.vals,v1=s.e.vecs[0],v2=s.e.vecs[1];const L1=2*Math.sqrt(l1),L2=2*Math.sqrt(l2);
+        if(proj.get()){g.strokeStyle='rgba(120,120,120,.45)';g.lineWidth=1;for(const p of pts){const t=(p.x-s.mx)*v1[0]+(p.y-s.my)*v1[1];const qx=s.mx+t*v1[0],qy=s.my+t*v1[1];g.beginPath();g.moveTo(C.X(p.x),C.Y(p.y));g.lineTo(C.X(qx),C.Y(qy));g.stroke()}}
+        const arrow=(v,L,col)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;const x0=C.X(s.mx-v[0]*L),y0=C.Y(s.my-v[1]*L),x1=C.X(s.mx+v[0]*L),y1=C.Y(s.my+v[1]*L);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const an=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-12*Math.cos(an-.4),y1-12*Math.sin(an-.4));g.lineTo(x1-12*Math.cos(an+.4),y1-12*Math.sin(an+.4));g.fill()};
+        arrow(v1,L1,PAL[0]);arrow(v2,L2,PAL[3]);label(g,'PC1',C.X(s.mx+v1[0]*L1)+6,C.Y(s.my+v1[1]*L1),{color:PAL[0]});label(g,'PC2',C.X(s.mx+v2[0]*L2)+6,C.Y(s.my+v2[1]*L2),{color:PAL[3]})}
+      drawPts(C,pts,{color:()=>PAL[1]});
+      const C2=api.C2,h=C2.ctx;C2.clear();if(!s)return;const tot=sum(s.scree);const W=C2.w,H=C2.h,m=50;label(h,'Scree plot: 8 synthetic features',m,22,{size:13});
+      let cum=0;s.scree.forEach((v,i)=>{const fr=v/tot,bw=(W-2*m)/8;const bh=fr*(H-2*m-20)*2.2;h.fillStyle=PAL[1];h.fillRect(m+i*bw+6,H-m-bh,bw-12,bh);cum+=fr;label(h,'PC'+(i+1),m+i*bw+bw/2,H-m+16,{align:'center',size:11});label(h,Math.round(fr*100)+'%',m+i*bw+bw/2,H-m-bh-4,{align:'center',size:11})});
+      h.beginPath();cum=0;s.scree.forEach((v,i)=>{cum+=v/tot;const x=m+i*((W-2*m)/8)+(W-2*m)/16,y=H-m-cum*(H-m-60);i?h.lineTo(x,y):h.moveTo(x,y)});h.strokeStyle=PAL[0];h.lineWidth=2.5;h.stroke();label(h,'orange line = cumulative variance explained',m,H-12,{size:11,color:cssv('--muted')})},
+    info:s=>s?'<b>PC1 explains</b> '+fmt(100*s.e.vals[0]/(s.e.vals[0]+s.e.vals[1]),1)+'% of the variance in the left plot. In the right plot the data really has <b>'+nf.get()+'</b> hidden factor(s): the first few components carry most of the variance, the rest is noise.':'Add some points.'});
+};
+
+/* 7 Random forest */
+DEMOS.forest=root=>{
+  let nt,md,rf;
+  PointsApp(root,{classes:2,datasets:DS_CLASS,
+    ui:(P,api)=>{nt=P.slider('Trees',1,100,1,25,api.refresh);md=P.slider('Max depth',1,10,1,6,api.refresh);rf=P.check('Randomize features',true,api.refresh)},
+    build:(pts,api)=>{if(pts.length<4)return null;const n=pts.length,T=nt.get(),trees=[];for(let t=0;t<T;t++){const idx=[],inb=new Uint8Array(n);for(let i=0;i<n;i++){const j=Math.floor(Math.random()*n);idx.push(pts[j]);inb[j]=1}trees.push({t:buildTree(idx,2,{maxDepth:md.get(),minLeaf:1,mtry:rf.get()?1:2}),inb})}
+      const pred=(x,y)=>{const p=[0,0];for(const tr of trees){const q=predictTree(tr.t,x,y);p[0]+=q[0];p[1]+=q[1]}return[p[0]/T,p[1]/T]};
+      let ok=0,cnt=0;pts.forEach((p,i)=>{const s=[0,0];let u=0;for(const tr of trees)if(!tr.inb[i]){const q=predictTree(tr.t,p.x,p.y);s[0]+=q[0];s[1]+=q[1];u++}if(u){cnt++;if((s[1]>s[0]?1:0)===p.c)ok++}});
+      return{layer:regionLayer(api.C,pred,7),acc:accuracy(pts,pred),oob:cnt?ok/cnt:NaN}},
+    draw:(api,s,pts)=>{showLayer(api.C,s&&s.layer);drawPts(api.C,pts)},
+    info:s=>s?'<b>Training accuracy</b> '+fmt(100*s.acc,1)+'% &nbsp; <b>Out-of-bag accuracy</b> '+fmt(100*s.oob,1)+'% (each point is scored only by trees that never saw it)':'Add at least 4 points.'});
+};
+
+/* 8 K-means */
+function kmInit(P,k,pp){const c=[];if(!P.length)return c;const first=P[Math.floor(Math.random()*P.length)];c.push({x:first.x,y:first.y});while(c.length<k){if(pp){const d=P.map(p=>Math.min(...c.map(q=>dist2(p,q))));const s=sum(d);let r=Math.random()*s,i=0;while(i<d.length-1&&(r-=d[i])>0)i++;c.push({x:P[i].x,y:P[i].y})}else{const q=P[Math.floor(Math.random()*P.length)];c.push({x:q.x,y:q.y})}}return c}
+function kmAssign(P,c){let inertia=0;const a=P.map(p=>{let b=0,bd=Infinity;c.forEach((q,i)=>{const d=dist2(p,q);if(d<bd){bd=d;b=i}});inertia+=bd;return b});return{a,inertia}}
+function kmUpdate(P,a,c){const s=c.map(()=>({x:0,y:0,n:0}));P.forEach((p,i)=>{const t=s[a[i]];t.x+=p.x;t.y+=p.y;t.n++});let moved=0;const nc=c.map((q,i)=>s[i].n?{x:s[i].x/s[i].n,y:s[i].y/s[i].n}:q);nc.forEach((q,i)=>moved+=Math.abs(q.x-c[i].x)+Math.abs(q.y-c[i].y));return{c:nc,moved}}
+function kmFull(P,k){let best=Infinity;for(let r=0;r<3;r++){let c=kmInit(P,k,true);let res;for(let i=0;i<25;i++){res=kmAssign(P,c);c=kmUpdate(P,res.a,c).c}best=Math.min(best,kmAssign(P,c).inertia)}return best}
+DEMOS.kmeans=root=>{
+  let ks,pp,stop=null;
+  PointsApp(root,{datasets:DS_CLUSTER,second:{w:480,h:300},
+    ui:(P,api)=>{ks=P.slider('k (clusters)',1,8,1,3,api.refresh);pp=P.check('k-means++ init',false,api.refresh);
+      P.button('Step',()=>{const s=api.S.state;if(!s)return;step(s);api.render();api.P.text(api.info(s))});
+      P.button('Run',()=>{const s=api.S.state;if(!s)return;if(stop){stop();stop=null;return}stop=loop(()=>{step(s);api.render();api.P.text(api.info(s));if(s.done){stop&&stop();stop=null}},300)},'primary');
+      P.button('Re-init centers',()=>api.refresh());api.info=s=>{const t=api.S.state;return t?'<b>Iteration</b> '+t.iter+' &nbsp; next step: <b>'+t.phase+'</b> &nbsp; <b>Inertia</b> '+fmt(t.inertia,3)+(t.done?' &nbsp; converged ✓':''):'Add points.'};
+      const step=s=>{if(s.phase==='assign'){const r=kmAssign(s.pts,s.c);s.a=r.a;s.inertia=r.inertia;s.phase='update'}else{const r=kmUpdate(s.pts,s.a,s.c);s.c=r.c;s.done=r.moved<1e-7;s.phase='assign';s.iter++}}},
+    build:pts=>{if(stop){stop();stop=null}if(!pts.length)return null;const k=Math.min(ks.get(),pts.length);const el=[];for(let i=1;i<=8;i++)el.push(kmFull(pts,Math.min(i,pts.length)));return{pts:[...pts],k,c:kmInit(pts,k,pp.get()),a:null,phase:'assign',iter:0,inertia:NaN,done:false,elbow:el}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(!s)return;drawPts(C,pts,{color:p=>s.a?PAL[s.a[s.pts.indexOf(p)]%PAL.length]:'#8a97a3'});s.c.forEach((q,i)=>{g.beginPath();g.arc(C.X(q.x),C.Y(q.y),11,0,7);g.fillStyle=PAL[i%PAL.length];g.fill();g.lineWidth=3;g.strokeStyle=cssv('--ink');g.stroke();label(g,'✕',C.X(q.x),C.Y(q.y)+5,{align:'center',size:14,color:'#fff'})});
+      const C2=api.C2,h=C2.ctx;C2.clear();const m=44,W=C2.w,H=C2.h;label(h,'Elbow chart: inertia vs k',m,20,{size:13});const mx=Math.max(...s.elbow);h.beginPath();s.elbow.forEach((v,i)=>{const x=m+i*(W-2*m)/7,y=H-m-(v/mx)*(H-m-50);i?h.lineTo(x,y):h.moveTo(x,y)});h.strokeStyle=PAL[1];h.lineWidth=2.5;h.stroke();
+      s.elbow.forEach((v,i)=>{const x=m+i*(W-2*m)/7,y=H-m-(v/mx)*(H-m-50);h.beginPath();h.arc(x,y,i+1===s.k?7:4,0,7);h.fillStyle=i+1===s.k?PAL[0]:PAL[1];h.fill();label(h,String(i+1),x,H-m+18,{align:'center',size:11})});label(h,'k',W/2,H-8,{align:'center',size:11,color:cssv('--muted')})},
+    info:(s,pts,api)=>api.info(s)});
+};
+
+/* 9 Naive Bayes (text) */
+const NB_SETS={
+ spam:{classes:['ham','spam'],title:'Spam filter',docs:[['meeting at noon tomorrow',0],['can you send the report today',0],['lunch with the team on friday',0],['please review the attached document',0],['see you at the meeting',0],['thanks for the update on the project',0],['dinner tonight at seven',0],['the quarterly report is attached',0],['can we reschedule the call',0],['happy birthday hope you have a great day',0],['win a free prize now',1],['free money click here',1],['urgent you are a winner claim your prize',1],['limited offer buy now cheap',1],['congratulations winner free gift card',1],['click here to claim free cash now',1],['earn money fast work from home',1],['exclusive deal act now urgent',1],['cheap meds online no prescription',1],['you have won a free vacation',1]],sample:'free prize inside, click now'},
+ sym:{classes:['self-care','virtual visit','ER'],title:'Symptom checker (toy data, not medical advice)',docs:[['mild runny nose and sneezing',0],['slight sore throat for one day',0],['minor cough no fever',0],['stuffy nose mild headache',0],['small cut on finger bleeding stopped',0],['tired after poor sleep',0],['mild muscle soreness after exercise',0],['dry cough and sneezing',0],['fever for three days and cough',1],['sore throat with fever and swollen glands',1],['rash that is spreading and itchy',1],['ear pain and fever',1],['persistent cough for two weeks',1],['burning when urinating',1],['worsening sinus pain and fever',1],['vomiting and diarrhea for two days',1],['crushing chest pain and shortness of breath',2],['sudden weakness on one side and slurred speech',2],['severe bleeding that will not stop',2],['difficulty breathing and blue lips',2],['fainted and confusion severe headache',2],['chest pain radiating to arm',2],['sudden severe abdominal pain and vomiting blood',2],['unable to breathe swelling of throat after sting',2]],sample:'fever and cough for three days'}};
+DEMOS.nb=root=>{
+  const P=Panel(root);let key='spam',docs=NB_SETS.spam.docs.map(d=>[...d]);const tok=t=>t.toLowerCase().match(/[a-z']+/g)||[];
+  const sel=P.select('Example',[['spam','Spam filter'],['sym','Symptom checker (toy data)']],'spam',v=>{key=v;docs=NB_SETS[v].docs.map(d=>[...d]);inp.value=NB_SETS[v].sample;mkBtns();run()});
+  const al=P.slider('Smoothing α',.01,3,.01,1,()=>run());
+  const inp=el('input',{type:'text',style:'width:100%;padding:8px;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px',value:NB_SETS.spam.sample});inp.addEventListener('input',()=>run());
+  const btnRow=el('div',{class:'bar',style:'margin-top:8px'});P.stage.style.display='block';P.stage.append(el('div',{},'Type a message to classify:'),inp,btnRow);
+  const mkBtns=()=>{btnRow.innerHTML='';btnRow.append(el('span',{class:'ctl'},'Teach the model: add this text as'));NB_SETS[key].classes.forEach((c,i)=>btnRow.append(el('button',{onclick:()=>{if(inp.value.trim()){docs.push([inp.value,i]);run()}}},c)))};mkBtns();
+  function run(){const S=NB_SETS[key],C=S.classes.length,a=al.get();const vocab=new Set(),wc=S.classes.map(()=>({})),tot=new Array(C).fill(0),nd=new Array(C).fill(0);
+    for(const[t,c]of docs){nd[c]++;for(const w of tok(t)){vocab.add(w);wc[c][w]=(wc[c][w]||0)+1;tot[c]++}}
+    const lp=(c,w)=>Math.log(((wc[c][w]||0)+a)/(tot[c]+a*(vocab.size+1)));const words=tok(inp.value);const known=words.filter(w=>vocab.has(w));
+    const sc=S.classes.map((_,c)=>Math.log((nd[c]+1e-9)/docs.length)+sum(known.map(w=>lp(c,w))));const mx=Math.max(...sc);const ex=sc.map(v=>Math.exp(v-mx)),z=sum(ex),pr=ex.map(v=>v/z);
+    let h='<b>'+S.title+'</b> &nbsp; trained on '+docs.length+' messages, '+vocab.size+' distinct words<div class="bars" style="margin:8px 0">';
+    S.classes.forEach((c,i)=>{h+='<div style="display:flex;gap:8px;align-items:center;height:auto"><span style="min-width:110px">'+c+'</span><div style="width:'+Math.max(2,pr[i]*60)+'%;background:'+PAL[i]+';height:16px"></div><b>'+fmt(100*pr[i],1)+'%</b></div>'});h+='</div>';
+    h+='Words and the class each one pulls toward:<br>';words.forEach(w=>{if(!vocab.has(w)){h+='<span class="chip" title="never seen in training; ignored" style="opacity:.5">'+w+' ?</span>';return}const l=S.classes.map((_,c)=>lp(c,w));let b=0;l.forEach((v,i)=>{if(v>l[b])b=i});const sorted=[...l].sort((x,y)=>y-x);const str=clamp((sorted[0]-sorted[1])/2,0,1);h+='<span class="chip" style="border-color:'+PAL[b]+';background:'+PAL[b]+Math.round(30+str*120).toString(16).padStart(2,'0')+'">'+w+' → '+S.classes[b]+'</span>'});
+    h+='<br><small>Note the “naive” part: each word is treated as independent evidence and the log-likelihoods are simply added.</small>';P.text(h)}
+  run();
+};
+
+/* 10 Gradient boosting (1-D regression) */
+function regTree1(xs,rs,depth,minLeaf=2){const n=xs.length;const mean_=sum(rs)/(n||1);if(depth===0||n<2*minLeaf)return{v:mean_};const idx=xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]);const tot=sum(rs);let ls=0,best=null;
+  for(let i=0;i<n-1;i++){ls+=rs[idx[i]];const nl=i+1,nr=n-nl;if(xs[idx[i]]===xs[idx[i+1]]||nl<minLeaf||nr<minLeaf)continue;const gain=ls*ls/nl+(tot-ls)*(tot-ls)/nr;if(!best||gain>best.g)best={g:gain,t:(xs[idx[i]]+xs[idx[i+1]])/2}}
+  if(!best)return{v:mean_};const L=[],R=[];xs.forEach((x,i)=>(x<=best.t?L:R).push(i));return{t:best.t,l:regTree1(L.map(i=>xs[i]),L.map(i=>rs[i]),depth-1,minLeaf),r:regTree1(R.map(i=>xs[i]),R.map(i=>rs[i]),depth-1,minLeaf)}}
+const evTree1=(t,x)=>{while(t.t!==undefined)t=x<=t.t?t.l:t.r;return t.v};
+DEMOS.gboost=root=>{
+  let rounds,lr,dp;const MAXR=300;
+  PointsApp(root,{datasets:DS_REG_1D,second:{w:480,h:320},
+    ui:(P,api)=>{rounds=P.slider('Boosting rounds',0,MAXR,1,20,()=>{api.render();api.updateInfo()});lr=P.slider('Learning rate',.02,1,.02,.3,api.refresh);dp=P.slider('Tree depth',1,4,1,2,api.refresh)},
+    build:pts=>{pts.forEach(p=>{if(p.t===undefined)p.t=Math.random()<.25});const tr=pts.filter(p=>!p.t),te=pts.filter(p=>p.t);if(tr.length<6)return null;const xs=tr.map(p=>p.x),ys=tr.map(p=>p.y);const F0=mean(ys);const Ft=ys.map(()=>F0),Fe=te.map(()=>F0);const trees=[],etr=[],ete=[];const mse=(F,Y)=>Y.length?mean(Y.map((y,i)=>(y-F[i])**2)):NaN;etr.push(mse(Ft,ys));ete.push(mse(Fe,te.map(p=>p.y)));
+      for(let m=0;m<MAXR;m++){const r=ys.map((y,i)=>y-Ft[i]);const t=regTree1(xs,r,dp.get());trees.push(t);const l=lr.get();xs.forEach((x,i)=>Ft[i]+=l*evTree1(t,x));te.forEach((p,i)=>Fe[i]+=l*evTree1(t,p.x));etr.push(mse(Ft,ys));ete.push(mse(Fe,te.map(p=>p.y)))}
+      return{F0,trees,etr,ete,l:lr.get()}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(s){const m=rounds.get();g.beginPath();for(let i=0;i<=240;i++){const x=i/240;let y=s.F0;for(let k=0;k<m;k++)y+=s.l*evTree1(s.trees[k],x);i?g.lineTo(C.X(x),C.Y(clamp(y,-.3,1.3))):g.moveTo(C.X(x),C.Y(clamp(y,-.3,1.3)))}g.strokeStyle=PAL[0];g.lineWidth=3;g.stroke()}
+      drawPts(C,pts,{color:()=>PAL[1],hollow:p=>p.t});label(g,'solid = training points, hollow = held-out test points',10,18,{size:11,color:cssv('--muted')});
+      const C2=api.C2,h=C2.ctx;C2.clear();if(!s)return;const W=C2.w,H=C2.h,mg=44;label(h,'Error vs boosting rounds',mg,20,{size:13});const all=[...s.etr,...s.ete].filter(Number.isFinite);const mx=Math.max(...all);
+      const line=(arr,col)=>{h.beginPath();arr.forEach((v,i)=>{const x=mg+i/MAXR*(W-2*mg),y=H-mg-clamp(v/mx,0,1)*(H-mg-40);i?h.lineTo(x,y):h.moveTo(x,y)});h.strokeStyle=col;h.lineWidth=2.5;h.stroke()};line(s.etr,PAL[1]);line(s.ete,PAL[0]);const xm=mg+rounds.get()/MAXR*(W-2*mg);h.strokeStyle=cssv('--muted');h.setLineDash([4,4]);h.beginPath();h.moveTo(xm,30);h.lineTo(xm,H-mg);h.stroke();h.setLineDash([]);
+      label(h,'training error',W-mg,40,{align:'right',color:PAL[1],size:12});label(h,'test error',W-mg,56,{align:'right',color:PAL[0],size:12});label(h,'rounds →',W/2,H-10,{align:'center',size:11,color:cssv('--muted')})},
+    info:s=>{if(!s)return'Add more points.';const m=rounds.get();return'After <b>'+m+'</b> rounds: training MSE <b>'+fmt(s.etr[m],4)+'</b>, test MSE <b>'+fmt(s.ete[m],4)+'</b>. The best test error is at round <b>'+s.ete.indexOf(Math.min(...s.ete.filter(Number.isFinite)))+'</b>.'}});
+};
+/* ================= demos 11-20 ================= */
+
+/* 11 Neural network */
+function mlp(sizes){const L=sizes.length-1,W=[],B=[];for(let l=0;l<L;l++){const i=sizes[l],o=sizes[l+1],s=Math.sqrt(2/(i+o));W.push(Float64Array.from({length:i*o},()=>randn()*s));B.push(new Float64Array(o))}
+  const z=a=>a.map(x=>new Float64Array(x.length));return{sizes,W,B,mW:z(W),vW:z(W),mB:z(B),vB:z(B),t:0}}
+function nnForward(net,inp,keep){let a=Float64Array.from(inp);const acts=[a],L=net.W.length;for(let l=0;l<L;l++){const i=net.sizes[l],o=net.sizes[l+1],W=net.W[l],B=net.B[l],out=new Float64Array(o);for(let r=0;r<o;r++){let s=B[r];for(let c=0;c<i;c++)s+=W[r*i+c]*a[c];out[r]=s}
+    if(l<L-1)for(let r=0;r<o;r++)out[r]=Math.tanh(out[r]);else{const mx=Math.max(...out);let sm=0;for(let r=0;r<o;r++){out[r]=Math.exp(out[r]-mx);sm+=out[r]}for(let r=0;r<o;r++)out[r]/=sm}a=out;acts.push(a)}return keep?acts:a}
+function nnStep(net,X,Y,lr){const L=net.W.length,gW=net.W.map(w=>new Float64Array(w.length)),gB=net.B.map(b=>new Float64Array(b.length));let loss=0;
+  for(let n=0;n<X.length;n++){const acts=nnForward(net,X[n],true);const p=acts[L];loss-=Math.log(p[Y[n]]+1e-12);let d=Float64Array.from(p);d[Y[n]]-=1;
+    for(let l=L-1;l>=0;l--){const i=net.sizes[l],o=net.sizes[l+1],a=acts[l],nd=new Float64Array(i);for(let r=0;r<o;r++){gB[l][r]+=d[r];for(let c=0;c<i;c++){gW[l][r*i+c]+=d[r]*a[c];nd[c]+=net.W[l][r*i+c]*d[r]}}if(l>0)for(let c=0;c<i;c++)nd[c]*=(1-a[c]*a[c]);d=nd}}
+  net.t++;const b1=.9,b2=.999,c1=1-Math.pow(b1,net.t),c2=1-Math.pow(b2,net.t),N=X.length;
+  for(let l=0;l<L;l++)for(const[Pm,G,M,V]of[[net.W[l],gW[l],net.mW[l],net.vW[l]],[net.B[l],gB[l],net.mB[l],net.vB[l]]])for(let k=0;k<Pm.length;k++){const g=G[k]/N;M[k]=b1*M[k]+(1-b1)*g;V[k]=b2*V[k]+(1-b2)*g*g;Pm[k]-=lr*(M[k]/c1)/(Math.sqrt(V[k]/c2)+1e-8)}
+  return loss/N}
+DEMOS.nn=root=>{
+  let hu,hl,lrs,run=true;const inp=p=>[(p.x-.5)*3,(p.y-.5)*3];
+  const upd=(api,st)=>{const pts=api.S.pts;st.acc=pts.length?pts.filter(p=>{const q=nnForward(st.net,inp(p));return(q[1]>q[0]?1:0)===p.c}).length/pts.length:0;st.layer=regionLayer(api.C,(x,y)=>Array.from(nnForward(st.net,inp({x,y}))),9)};
+  const text=st=>st?'<b>Step</b> '+st.step+' &nbsp; <b>Loss</b> '+fmt(st.loss,4)+' &nbsp; <b>Accuracy</b> '+fmt(100*st.acc,1)+'% &nbsp; '+(run?'training…':'paused'):'Add points of both classes.';
+  const api=PointsApp(root,{classes:2,datasets:DS_CLASS,
+    ui:(P,a)=>{hu=P.slider('Hidden units',2,16,1,6,a.refresh);hl=P.slider('Hidden layers',1,3,1,2,a.refresh);lrs=P.slider('Learning rate',.003,.1,.001,.03);P.button('Pause / Resume',()=>{run=!run;a.updateInfo()});P.button('Re-initialize',a.refresh)},
+    build:(pts,a)=>{const sizes=[2,...Array(hl.get()).fill(hu.get()),2];const net=mlp(sizes);const st={net,step:0,loss:NaN,acc:0};upd(a,st);return st},
+    draw:(a,s,pts)=>{showLayer(a.C,s&&s.layer);drawPts(a.C,pts)},info:text});
+  loop(()=>{const st=api.S.state,pts=api.S.pts;if(!run||!st||pts.length<2)return;const X=pts.map(inp),Y=pts.map(p=>p.c>0?1:0);for(let k=0;k<6;k++){st.loss=nnStep(st.net,X,Y,lrs.get());st.step++}upd(api,st);api.render();api.updateInfo()},60);
+};
+
+/* 12 Hierarchical clustering */
+function agglo(P,link){const n=P.length,N=2*n,D=Array.from({length:N},()=>new Float64Array(N));for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(link==='ward')d*=d;D[i][j]=D[j][i]=d}
+  const size=new Array(N).fill(1);let act=[...Array(n).keys()];const merges=[];
+  for(let m=0;m<n-1;m++){let bi=-1,bj=-1,bd=Infinity;for(let a=0;a<act.length;a++)for(let b=a+1;b<act.length;b++){const d=D[act[a]][act[b]];if(d<bd){bd=d;bi=act[a];bj=act[b]}}
+    const id=n+m;size[id]=size[bi]+size[bj];for(const k of act){if(k===bi||k===bj)continue;const dik=D[bi][k],djk=D[bj][k];let d;if(link==='single')d=Math.min(dik,djk);else if(link==='complete')d=Math.max(dik,djk);else if(link==='average')d=(size[bi]*dik+size[bj]*djk)/(size[bi]+size[bj]);else d=((size[bi]+size[k])*dik+(size[bj]+size[k])*djk-size[k]*bd)/(size[bi]+size[bj]+size[k]);D[id][k]=D[k][id]=d}
+    act=act.filter(k=>k!==bi&&k!==bj);act.push(id);merges.push({a:bi,b:bj,id,h:link==='ward'?Math.sqrt(bd):bd})}return merges}
+DEMOS.hier=root=>{
+  let ks,lk;
+  const api=PointsApp(root,{datasets:DS_CLUSTER,second:{w:480,h:480},
+    ui:(P,a)=>{lk=P.select('Linkage',['single','complete','average','ward'],'ward',a.refresh);ks=P.slider('Clusters (cut)',1,10,1,3,a.refresh)},
+    build:pts=>{const P=pts.slice(0,120);const n=P.length;if(n<3)return null;const merges=agglo(P,lk.get());const k=Math.min(ks.get(),n);const par=[...Array(2*n).keys()];const find=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};for(let m=0;m<n-k;m++){par[merges[m].a]=merges[m].id;par[merges[m].b]=merges[m].id}
+      const roots=new Map();const lab=P.map((_,i)=>{const r=find(i);if(!roots.has(r))roots.set(r,roots.size);return roots.get(r)});
+      const ch={};merges.forEach(m=>ch[m.id]=[m.a,m.b]);const order=[];(function w(id){if(id<n)order.push(id);else{w(ch[id][0]);w(ch[id][1])}})(merges[n-2].id);const pos={},hh={};order.forEach((id,i)=>pos[id]=(i+.5)/n);merges.forEach(m=>{pos[m.id]=(pos[m.a]+pos[m.b])/2;hh[m.id]=m.h});
+      const cut=k>=n?0:(merges[n-k-1].h+(k>1?merges[n-k].h:merges[n-2].h*1.1))/2;return{P,n,merges,lab,pos,hh,cut,k,extra:pts.length>120}},
+    draw:(a,s,pts)=>{const C=a.C,g=C.ctx;if(!s){drawPts(C,pts,{color:()=>'#8a97a3'});return}drawPts(C,s.P,{color:(p)=>PAL[s.lab[s.P.indexOf(p)]%PAL.length]});
+      const C2=a.C2,h=C2.ctx;C2.clear();const W=C2.w,H=C2.h,m=30,hmax=s.merges[s.n-2].h||1;const X=v=>m+v*(W-2*m),Y=v=>H-m-(v/hmax)*(H-2*m);
+      label(h,'Dendrogram (click to cut)',m,18,{size:13});h.lineWidth=1.5;
+      for(const mg of s.merges){const xa=X(s.pos[mg.a]),xb=X(s.pos[mg.b]),ya=mg.a<s.n?Y(0):Y(s.hh[mg.a]),yb=mg.b<s.n?Y(0):Y(s.hh[mg.b]),yt=Y(mg.h);h.strokeStyle=cssv('--muted');h.beginPath();h.moveTo(xa,ya);h.lineTo(xa,yt);h.lineTo(xb,yt);h.lineTo(xb,yb);h.stroke()}
+      s.P.forEach((_,i)=>{h.fillStyle=PAL[s.lab[i]%PAL.length];h.fillRect(X(s.pos[i])-2,Y(0),4,6)});
+      h.strokeStyle=PAL[5];h.setLineDash([6,4]);h.lineWidth=2;h.beginPath();h.moveTo(m,Y(s.cut));h.lineTo(W-m,Y(s.cut));h.stroke();h.setLineDash([]);label(h,'cut → '+s.k+' clusters',W-m,Y(s.cut)-6,{align:'right',color:PAL[5],size:12})},
+    info:s=>s?'Cutting the tree at the dashed line gives <b>'+s.k+'</b> clusters. Cut higher for fewer, lower for more.'+(s.extra?' (Using the first 120 points for speed.)':''):'Add at least 3 points.'});
+  api.C2.c.addEventListener('click',e=>{const s=api.S.state;if(!s)return;const r=api.C2.c.getBoundingClientRect();const yv=(e.clientY-r.top)/r.height*api.C2.h;const hmax=s.merges[s.n-2].h||1;const val=(api.C2.h-30-yv)/(api.C2.h-60)*hmax;const k=1+s.merges.filter(m=>m.h>val).length;ks.set(clamp(k,1,10));api.refresh()});
+};
+
+/* 13 Regularization */
+DEMOS.reg=root=>{
+  const P=Panel(root);const p=10,ntr=40,nte=400,truth=[3,0,0,-2,0,0,1.5,0,0,0];let TR,TE;
+  const gen=n=>{const X=[],y=[];for(let i=0;i<n;i++){const x=Array.from({length:p},randn);x[1]=.8*x[0]+.6*randn();x[4]=.75*x[3]+.66*randn();x[7]=.7*x[6]+.7*randn();X.push(x);y.push(sum(x.map((v,j)=>v*truth[j]))+2*randn())}return{X,y}};
+  const newData=()=>{TR=gen(ntr);TE=gen(nte);const mu=TR.X[0].map((_,j)=>mean(TR.X.map(r=>r[j]))),sd=mu.map((m,j)=>Math.sqrt(mean(TR.X.map(r=>(r[j]-m)**2))));const ym=mean(TR.y);
+    const std=D=>({X:D.X.map(r=>r.map((v,j)=>(v-mu[j])/sd[j])),y:D.y.map(v=>v-ym)});TR=std(TR);TE=std(TE);TR.sd=sd};
+  const soft=(z,g)=>Math.sign(z)*Math.max(Math.abs(z)-g,0);
+  const cd=(X,y,lam,al)=>{const n=y.length,b=new Float64Array(p),r=y.slice();for(let it=0;it<400;it++){let md=0;for(let j=0;j<p;j++){let z=0;for(let i=0;i<n;i++)z+=X[i][j]*(r[i]+X[i][j]*b[j]);z/=n;const nb=soft(z,lam*al)/(1+lam*(1-al)),d=nb-b[j];if(d){for(let i=0;i<n;i++)r[i]-=X[i][j]*d;b[j]=nb;md=Math.max(md,Math.abs(d))}}if(md<1e-8)break}return b};
+  const mse=(D,b)=>mean(D.X.map((r,i)=>(D.y[i]-sum(r.map((v,j)=>v*b[j])))**2));
+  newData();let meth,ls,als;
+  meth=P.select('Method',[['ols','Ordinary least squares'],['ridge','Ridge (L2)'],['lasso','Lasso (L1)'],['en','Elastic Net']],'lasso',()=>run());
+  ls=P.slider('log10 λ (penalty)',-3,.7,.05,-.6,()=>run(),v=>fmt(Math.pow(10,v),3));als=P.slider('Elastic Net L1 share',.1,.9,.1,.5,()=>run());P.button('New random data',()=>{newData();run()});
+  const C1=P.canvas(480,340),C2=P.canvas(480,340);
+  const alpha=()=>({ols:0,ridge:0,lasso:1,en:als.get()})[meth.get()];
+  function run(){const m=meth.get(),lam=m==='ols'?0:Math.pow(10,ls.get()),al=alpha();const b=cd(TR.X,TR.y,lam,al);
+    let g=C1.ctx;C1.clear();const W=C1.w,H=C1.h,mg=40,bw=(W-2*mg)/p;const sc=(H-2*mg)/2/4.5,y0=H/2;label(g,'Estimated coefficients (bars) vs true (◆)',mg,20,{size:13});g.strokeStyle=cssv('--line');g.beginPath();g.moveTo(mg,y0);g.lineTo(W-mg,y0);g.stroke();
+    for(let j=0;j<p;j++){const bb=b[j]/TR.sd[j]*TR.sd[j],x=mg+j*bw;g.fillStyle=Math.abs(b[j])<1e-9?'#9aa7b2':PAL[1];const bh=bb*sc;g.fillRect(x+6,Math.min(y0,y0-bh),bw-12,Math.abs(bh)||1.5);label(g,'x'+(j+1),x+bw/2,H-14,{align:'center',size:11});const ty=y0-truth[j]*sc;g.save();g.translate(x+bw/2,ty);g.rotate(Math.PI/4);g.fillStyle=PAL[0];g.fillRect(-5,-5,10,10);g.restore()}
+    label(g,'grey bar = coefficient exactly 0',W-mg,H-30,{align:'right',size:11,color:cssv('--muted')});
+    g=C2.ctx;C2.clear();label(g,'Coefficient paths as λ grows',mg,20,{size:13});const lams=Array.from({length:30},(_,i)=>Math.pow(10,-3+i*3.7/29));const paths=lams.map(l=>cd(TR.X,TR.y,m==='ols'?0:l,al));const mx=Math.max(1,...paths.flat().map(Math.abs));
+    for(let j=0;j<p;j++){g.beginPath();paths.forEach((b2,i)=>{const x=mg+i/29*(W-2*mg),y=H/2-b2[j]/mx*(H/2-mg);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=truth[j]!==0?PAL[j%PAL.length]:'#9aa7b2';g.lineWidth=truth[j]!==0?2.5:1.2;g.stroke()}
+    const xm=mg+(ls.get()+3)/3.7*(W-2*mg);g.setLineDash([4,4]);g.strokeStyle=cssv('--ink');g.beginPath();g.moveTo(xm,30);g.lineTo(xm,H-mg+6);g.stroke();g.setLineDash([]);label(g,'log λ →',W/2,H-10,{align:'center',size:11,color:cssv('--muted')});label(g,'coloured = truly useful features, grey = noise',mg,H-28,{size:11,color:cssv('--muted')});
+    P.text('<b>Train MSE</b> '+fmt(mse(TR,b),2)+' &nbsp; <b>Test MSE</b> '+fmt(mse(TE,b),2)+' &nbsp; <b>Non-zero coefficients</b> '+Array.from(b).filter(v=>Math.abs(v)>1e-9).length+' of '+p+'<br>Only 3 of the 10 features truly matter (x1, x4, x7), and x2, x5, x8 are correlated decoys. Only 40 training rows, so plain least squares overfits.')}
+  run();
+};
+
+/* 14 Reinforcement learning (Q-learning gridworld) */
+DEMOS.rl=root=>{
+  const COLS=8,ROWS=6,CS=60,DIRS=[[0,-1],[1,0],[0,1],[-1,0]];const P=Panel(root);
+  const LAYOUT=['....P..G','...W..P.','...W....','...W.W..','.P...W..','S....W..'];
+  let grid,start,Q,ep,rewards,steps,auto=null,alpha,gamma,eps,slip,tool;
+  function layout(){grid=LAYOUT.map(r=>[...r].map(ch=>ch==='W'?1:ch==='P'?2:ch==='G'?3:0));LAYOUT.forEach((r,y)=>{const x=r.indexOf('S');if(x>=0)start=[x,y]})}
+  function resetQ(){Q=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>new Float64Array(4)));ep=0;rewards=[];steps=[]}
+  const move=(c,r,a)=>{const nc=c+DIRS[a][0],nr=r+DIRS[a][1];return(nc<0||nc>=COLS||nr<0||nr>=ROWS||grid[nr][nc]===1)?[c,r]:[nc,nr]};
+  function episode(){let[c,r]=start,tot=0,n=0;while(n<100){const q=Q[r][c];let a;if(Math.random()<eps.get())a=Math.floor(Math.random()*4);else{const m=Math.max(...q),best=[];q.forEach((v,i)=>{if(v===m)best.push(i)});a=best[Math.floor(Math.random()*best.length)]}
+      const ea=(slip.get()&&Math.random()<.2)?Math.floor(Math.random()*4):a;const[nc,nr]=move(c,r,ea);const cell=grid[nr][nc];let rw=-.1,done=false;if(cell===3){rw=10;done=true}else if(cell===2){rw=-10;done=true}
+      q[a]+=alpha.get()*(rw+(done?0:gamma.get()*Math.max(...Q[nr][nc]))-q[a]);tot+=rw;n++;c=nc;r=nr;if(done)break}rewards.push(tot);steps.push(n);ep++}
+  const train=k=>{for(let i=0;i<k;i++)episode();draw()};
+  tool=P.radio([['1','Wall'],['2','Pit'],['3','Goal'],['s','Start'],['0','Erase']],'1');
+  alpha=P.slider('Learning rate α',.05,1,.05,.5);gamma=P.slider('Discount γ',.5,.99,.01,.95);eps=P.slider('Exploration ε',0,1,.05,.2);slip=P.check('Slippery moves (20% random)',false);
+  P.button('Train 100 episodes',()=>train(100),'primary');P.button('Auto-run',()=>{if(auto){auto();auto=null}else auto=loop(()=>train(10),80)});P.button('Reset learning',()=>{resetQ();draw()});P.button('Reset map',()=>{layout();resetQ();draw()});
+  const C=P.canvas(COLS*CS,ROWS*CS),C2=P.canvas(480,260);
+  C.c.addEventListener('click',e=>{const q=C.pos(e);const x=Math.floor(q.x*COLS),y=Math.floor((1-q.y)*ROWS);if(x<0||y<0||x>=COLS||y>=ROWS)return;const t=tool.get();if(t==='s'){start=[x,y];grid[y][x]=0}else{if(x===start[0]&&y===start[1])return;grid[y][x]=+t}resetQ();draw()});
+  function draw(){const g=C.ctx;C.clear();const ink=cssv('--ink');
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=c*CS,y=r*CS,t=grid[r][c];const q=Q[r][c],v=Math.max(...q);
+      if(t===1){g.fillStyle='#55626e';g.fillRect(x,y,CS,CS)}else{g.fillStyle=t===3?'rgba(58,154,98,.6)':t===2?'rgba(192,57,43,.55)':v>0?'rgba(58,154,98,'+clamp(v/10,0,.5)+')':v<0?'rgba(192,57,43,'+clamp(-v/10,0,.5)+')':'transparent';g.fillRect(x,y,CS,CS)}
+      g.strokeStyle=cssv('--line');g.strokeRect(x,y,CS,CS);
+      if(t===3)label(g,'GOAL',x+CS/2,y+CS/2+4,{align:'center',size:12});if(t===2)label(g,'PIT',x+CS/2,y+CS/2+4,{align:'center',size:12});
+      if(t===0&&q.some(z=>z!==0)){let b=0;q.forEach((z,i)=>{if(z>q[b])b=i});const cx=x+CS/2,cy=y+CS/2,d=DIRS[b];g.fillStyle=ink;g.beginPath();g.moveTo(cx+d[0]*16,cy+d[1]*16);g.lineTo(cx-d[0]*6+d[1]*9,cy-d[1]*6+d[0]*9);g.lineTo(cx-d[0]*6-d[1]*9,cy-d[1]*6-d[0]*9);g.fill();label(g,fmt(v,1),x+CS-4,y+CS-5,{align:'right',size:9,color:cssv('--muted')})}}
+    label(g,'S',start[0]*CS+8,start[1]*CS+16,{size:14,color:PAL[1]});
+    let[c,r]=start;const path=[[c,r]];for(let i=0;i<30;i++){const q=Q[r][c];if(!q.some(z=>z!==0))break;let b=0;q.forEach((z,k)=>{if(z>q[b])b=k});[c,r]=move(c,r,b);path.push([c,r]);if(grid[r][c]>=2)break}
+    g.beginPath();path.forEach(([cc,rr],i)=>{const x=cc*CS+CS/2,y=rr*CS+CS/2;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=PAL[0];g.lineWidth=4;g.globalAlpha=.8;g.stroke();g.globalAlpha=1;
+    const h=C2.ctx;C2.clear();label(h,'Reward per episode (moving average of 50)',34,20,{size:13});const w=50,ma=rewards.map((_,i)=>mean(rewards.slice(Math.max(0,i-w+1),i+1)));const W=C2.w,H=C2.h,m=34;h.strokeStyle=cssv('--line');h.beginPath();h.moveTo(m,H-m);h.lineTo(W-m,H-m);h.moveTo(m,30);h.lineTo(m,H-m);h.stroke();
+    if(ma.length>1){const lo=Math.min(-10,...ma),hi=Math.max(10,...ma);h.beginPath();ma.forEach((v,i)=>{const x=m+i/(ma.length-1)*(W-2*m),y=H-m-(v-lo)/(hi-lo)*(H-m-34);i?h.lineTo(x,y):h.moveTo(x,y)});h.strokeStyle=PAL[0];h.lineWidth=2.5;h.stroke();label(h,'episodes →',W/2,H-8,{align:'center',size:11,color:cssv('--muted')})}
+    P.text('<b>Episodes</b> '+ep+' &nbsp; <b>Avg reward (last 50)</b> '+fmt(mean(rewards.slice(-50)),2)+' &nbsp; <b>Avg steps</b> '+fmt(mean(steps.slice(-50)),1)+'<br>Goal +10, pit −10, every step −0.1. Arrows show the best-known action in each cell; the orange line is the current greedy route from S. Click cells to edit the map.')}
+  layout();resetQ();draw();
+};
+
+/* 15 Association rules */
+function apriori(tx,minSup){const n=tx.length,sets=tx.map(t=>new Set(t)),freq=new Map(),cnt={};tx.forEach(t=>t.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  let L=Object.keys(cnt).filter(i=>cnt[i]/n>=minSup).sort().map(i=>[i]);L.forEach(s=>freq.set(s.join('|'),cnt[s[0]]/n));
+  for(let k=2;k<=3&&L.length;k++){const cand=new Map();for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let ok=true;for(let q=0;q<k-2;q++)if(a[q]!==b[q]){ok=false;break}if(!ok)continue;const c=[...a,b[k-2]].sort();cand.set(c.join('|'),c)}
+    const nxt=[];for(const[key,c]of cand){let all=true;for(let q=0;q<c.length;q++)if(!freq.has(c.filter((_,z)=>z!==q).join('|'))){all=false;break}if(!all)continue;let ct=0;for(const s of sets)if(c.every(i=>s.has(i)))ct++;if(ct/n>=minSup){freq.set(key,ct/n);nxt.push(c)}}L=nxt.sort((a,b)=>a.join('|')<b.join('|')?-1:1)}return freq}
+function mkRules(freq){const rules=[];for(const[key,sup]of freq){const items=key.split('|');if(items.length<2)continue;for(let m=1;m<(1<<items.length)-1;m++){const A=[],B=[];items.forEach((it,i)=>((m>>i)&1?A:B).push(it));const sa=freq.get(A.join('|')),sb=freq.get(B.join('|'));if(!sa||!sb)continue;rules.push({A,B,sup,conf:sup/sa,lift:sup/sa/sb})}}return rules}
+function groceryData(){const r=seeded(42),items=['bread','butter','milk','eggs','coffee','sugar','diapers','beer','wipes','chips','salsa','pasta','sauce','cheese','wine','apples','bananas','yogurt'],base={bread:.35,butter:.1,milk:.4,eggs:.25,coffee:.2,sugar:.12,diapers:.12,beer:.15,wipes:.05,chips:.2,salsa:.08,pasta:.2,sauce:.08,cheese:.18,wine:.12,apples:.2,bananas:.25,yogurt:.18};const out=[];
+  for(let i=0;i<250;i++){const b=new Set();items.forEach(it=>{if(r()<base[it])b.add(it)});if(b.has('diapers')){if(r()<.55)b.add('beer');if(r()<.6)b.add('wipes')}if(b.has('bread')&&r()<.35)b.add('butter');if(b.has('pasta')&&r()<.7)b.add('sauce');if(b.has('chips')&&r()<.5)b.add('salsa');if(b.has('coffee')&&r()<.4)b.add('sugar');if(b.size)out.push([...b].join(', '))}return out.join('\n')}
+function pharmData(){const r=seeded(7),base={'ACE inhibitor':.3,'Statin':.35,'Metformin':.22,'NSAID':.2,'Potassium supplement':.08,'Warfarin':.1,'Aspirin':.2,'PPI':.18,'Beta blocker':.22,'Diuretic':.15,'Antibiotic':.12},out=[];
+  for(let i=0;i<300;i++){const b=new Set();Object.keys(base).forEach(k=>{if(r()<base[k])b.add(k)});if(b.has('ACE inhibitor')&&r()<.3)b.add('Potassium supplement');if(b.has('Warfarin')&&r()<.35)b.add('NSAID');if(b.has('Warfarin')&&r()<.4)b.add('Aspirin');if(b.has('NSAID')&&r()<.3)b.add('PPI');if(b.has('Diuretic')&&r()<.4)b.add('Potassium supplement');if(b.size)out.push([...b].join(', '))}return out.join('\n')}
+DEMOS.assoc=root=>{
+  const P=Panel(root);const DATA={grocery:groceryData(),pharm:pharmData()};P.stage.style.display='block';
+  const ta=el('textarea',{style:'min-height:120px'});ta.value=DATA.grocery;ta.addEventListener('input',()=>run());
+  const ds=P.select('Dataset',[['grocery','Grocery baskets (synthetic)'],['pharm','Medication lists (synthetic, illustrative only)']],'grocery',v=>{ta.value=DATA[v];run()});
+  const ms=P.slider('Min support',.01,.4,.01,.05,()=>run(),v=>Math.round(v*100)+'%'),mc=P.slider('Min confidence',.1,1,.05,.4,()=>run(),v=>Math.round(v*100)+'%'),ml=P.slider('Min lift',.5,4,.1,1.2,()=>run());
+  const tb=el('div');P.stage.append(tb,el('details',{},el('summary',{},'Edit or paste your own transactions (one basket per line, items separated by commas)'),ta));
+  function run(){const tx=ta.value.split('\n').map(l=>[...new Set(l.split(',').map(s=>s.trim()).filter(Boolean))]).filter(t=>t.length);if(tx.length<5){tb.innerHTML='Need at least 5 baskets.';return}
+    const freq=apriori(tx,ms.get()),all=mkRules(freq),byConf=all.filter(r=>r.conf>=mc.get()),fin=byConf.filter(r=>r.lift>=ml.get()).sort((a,b)=>b.lift-a.lift);
+    let h='<table><tr><th>If a basket has…</th><th>…it also has</th><th>Support</th><th>Confidence</th><th>Lift</th></tr>';fin.slice(0,25).forEach(r=>{h+='<tr><td>'+r.A.join(' + ')+'</td><td>'+r.B.join(' + ')+'</td><td>'+fmt(100*r.sup,1)+'%</td><td>'+fmt(100*r.conf,0)+'%</td><td><b>'+fmt(r.lift,2)+'</b></td></tr>'});h+='</table>';
+    tb.innerHTML=h+(fin.length>25?'<small>…and '+(fin.length-25)+' more</small>':'');
+    P.text('<b>'+tx.length+'</b> baskets → <b>'+freq.size+'</b> frequent itemsets → <b>'+all.length+'</b> candidate rules → <b>'+byConf.length+'</b> after the confidence filter → <b>'+fin.length+'</b> after the lift filter. Lift above 1 means the items appear together more than chance would predict.')}
+  run();
+};
+
+/* 16 Time series */
+function fcHW(y,m,al,be,ga,H){const n=y.length;let L=mean(y.slice(0,m)),T=(mean(y.slice(m,2*m))-mean(y.slice(0,m)))/m;const S=y.slice(0,m).map(v=>v-L);const errs=[];
+  for(let t=0;t<n;t++){const s=S[t%m],pr=L+T+s;if(t>=m)errs.push(y[t]-pr);const Ln=al*(y[t]-s)+(1-al)*(L+T),Tn=be*(Ln-L)+(1-be)*T;S[t%m]=ga*(y[t]-Ln)+(1-ga)*s;L=Ln;T=Tn}
+  const sd=Math.sqrt(mean(errs.map(e=>e*e)));const fc=[],band=[];for(let h=1;h<=H;h++){fc.push(L+h*T+S[(n+h-1)%m]);band.push(1.96*sd*Math.sqrt(1+(h-1)*al*al))}return{fc,band}}
+function fcReg(y,m,H){const n=y.length,row=t=>{const r=[1,t];for(let k=1;k<=3;k++)r.push(Math.sin(2*Math.PI*k*t/m),Math.cos(2*Math.PI*k*t/m));return r},p=row(0).length;const A=Array.from({length:p},()=>new Array(p).fill(0)),b=new Array(p).fill(0);
+  for(let t=0;t<n;t++){const r=row(t);for(let i=0;i<p;i++){for(let j=0;j<p;j++)A[i][j]+=r[i]*r[j];b[i]+=r[i]*y[t]}}for(let i=0;i<p;i++)A[i][i]+=1e-8;const w=solveLin(A,b);const pred=t=>row(t).reduce((s,v,i)=>s+v*w[i],0);
+  const sd=Math.sqrt(mean(y.map((v,t)=>(v-pred(t))**2)));return{fc:Array.from({length:H},(_,h)=>pred(n+h)),band:Array.from({length:H},()=>1.96*sd*1.1)}}
+function fcSN(y,m,H){const n=y.length,sd=Math.sqrt(mean(y.slice(m).map((v,i)=>(v-y[i])**2)));return{fc:Array.from({length:H},(_,h)=>y[n-m+(h%m)]),band:Array.from({length:H},(_,h)=>1.96*sd*Math.sqrt(1+Math.floor(h/m)))}}
+DEMOS.ts=root=>{
+  const P=Panel(root),N=96,M=12;let noise=Array.from({length:N},randn);let model,trend,amp,nz,Hs,shock,al,be,ga;
+  model=P.select('Model',[['hw','Holt-Winters (exp. smoothing)'],['reg','Trend + seasonality regression'],['sn','Seasonal naive']],'hw',()=>run());
+  trend=P.slider('Trend',0,1.5,.05,.5,()=>run());amp=P.slider('Seasonality',0,15,.5,8,()=>run());nz=P.slider('Noise',0,6,.2,2,()=>run());Hs=P.slider('Months to forecast',6,24,1,12,()=>run());
+  al=P.slider('HW α (level)',.05,1,.05,.3,()=>run());be=P.slider('HW β (trend)',0,.5,.01,.05,()=>run());ga=P.slider('HW γ (season)',0,1,.05,.3,()=>run());shock=P.check('Inject a shock in the forecast window',false,()=>run());P.button('New noise',()=>{noise=Array.from({length:N},randn);run()});
+  const C=P.canvas(760,340,true);
+  function run(){const H=Hs.get(),y=Array.from({length:N},(_,t)=>20+trend.get()*t+amp.get()*(Math.sin(2*Math.PI*t/M)+.4*Math.cos(4*Math.PI*t/M))+nz.get()*noise[t]);if(shock.get())for(let t=N-H;t<N;t++)y[t]*=.72;
+    const tr=y.slice(0,N-H),te=y.slice(N-H);const mdl=model.get();const f=mdl==='hw'?fcHW(tr,M,al.get(),be.get(),ga.get(),H):mdl==='reg'?fcReg(tr,M,H):fcSN(tr,M,H);
+    const mae=mean(te.map((v,i)=>Math.abs(v-f.fc[i]))),rmse=Math.sqrt(mean(te.map((v,i)=>(v-f.fc[i])**2)));
+    const g=C.ctx;C.clear();const W=C.w,Hh=C.h,mg=44;const lo=Math.min(...y,...f.fc.map((v,i)=>v-f.band[i]))-3,hi=Math.max(...y,...f.fc.map((v,i)=>v+f.band[i]))+3;const X=t=>mg+t/(N-1)*(W-2*mg),Y=v=>Hh-mg-(v-lo)/(hi-lo)*(Hh-2*mg);
+    g.strokeStyle=cssv('--line');g.beginPath();g.moveTo(mg,Hh-mg);g.lineTo(W-mg,Hh-mg);g.moveTo(mg,mg);g.lineTo(mg,Hh-mg);g.stroke();label(g,'month →',W/2,Hh-10,{align:'center',size:11,color:cssv('--muted')});
+    g.fillStyle='rgba(224,123,57,.18)';g.beginPath();f.fc.forEach((v,i)=>{const x=X(N-H+i),yy=Y(v+f.band[i]);i?g.lineTo(x,yy):g.moveTo(x,yy)});for(let i=H-1;i>=0;i--)g.lineTo(X(N-H+i),Y(f.fc[i]-f.band[i]));g.fill();
+    g.beginPath();tr.forEach((v,t)=>{t?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v))});g.strokeStyle=PAL[1];g.lineWidth=2.2;g.stroke();
+    g.beginPath();te.forEach((v,i)=>{const x=X(N-H+i);i?g.lineTo(x,Y(v)):g.moveTo(x,Y(v))});g.strokeStyle=cssv('--ink');g.setLineDash([5,4]);g.lineWidth=2;g.stroke();g.setLineDash([]);
+    g.beginPath();f.fc.forEach((v,i)=>{const x=X(N-H+i);i?g.lineTo(x,Y(v)):g.moveTo(x,Y(v))});g.strokeStyle=PAL[0];g.lineWidth=3;g.stroke();
+    label(g,'── history',mg+8,22,{color:PAL[1]});label(g,'- - actual (hidden from the model)',mg+90,22);label(g,'── forecast + 95% band',mg+300,22,{color:PAL[0]});
+    P.text('<b>MAE</b> '+fmt(mae,2)+' &nbsp; <b>RMSE</b> '+fmt(rmse,2)+' on the last '+H+' months, which the model never saw. ARIMA and Prophet are not bundled here; Holt-Winters and the trend+seasonality regression are close relatives of both.')}
+  run();
+};
+
+/* 17 Isolation forest */
+const cAvg=n=>n<=1?0:n===2?1:2*(Math.log(n-1)+.5772156649)-2*(n-1)/n;
+function isoTree(P,h,H){if(h>=H||P.length<=1)return{size:P.length};const f=Math.random()<.5?'x':'y';let mn=Infinity,mx=-Infinity;for(const p of P){if(p[f]<mn)mn=p[f];if(p[f]>mx)mx=p[f]}if(mn===mx)return{size:P.length};const t=rand(mn,mx);return{f,t,l:isoTree(P.filter(p=>p[f]<t),h+1,H),r:isoTree(P.filter(p=>p[f]>=t),h+1,H)}}
+function isoPath(t,x,y){let h=0;while(t.f){t=(t.f==='x'?x:y)<t.t?t.l:t.r;h++}return h+cAvg(t.size)}
+DEMOS.iforest=root=>{
+  let nt,cont;
+  PointsApp(root,{datasets:DS_ANOM,
+    ui:(P,api)=>{nt=P.slider('Trees',5,150,5,60,api.refresh);cont=P.slider('Flag top %',1,30,1,6,api.refresh)},
+    build:(pts,api)=>{if(pts.length<8)return null;const psi=Math.min(64,pts.length),H=Math.ceil(Math.log2(psi)),trees=[];for(let i=0;i<nt.get();i++)trees.push(isoTree(shuffle([...pts]).slice(0,psi),0,H));
+      const score=(x,y)=>Math.pow(2,-mean(trees.map(t=>isoPath(t,x,y)))/cAvg(psi));const sc=pts.map(p=>score(p.x,p.y));const sorted=[...sc].sort((a,b)=>b-a);const th=sorted[Math.max(0,Math.round(sc.length*cont.get()/100)-1)];
+      return{layer:heatLayer(api.C,score,7),sc,th,flag:sc.map(v=>v>=th)}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;if(!s){drawPts(C,pts,{color:()=>PAL[1]});return}showLayer(C,s.layer);drawPts(C,pts,{color:p=>s.flag[pts.indexOf(p)]?PAL[5]:PAL[1]});pts.forEach((p,i)=>{if(s.flag[i]){g.beginPath();g.arc(C.X(p.x),C.Y(p.y),9,0,7);g.strokeStyle=PAL[5];g.lineWidth=2;g.stroke()}})},
+    info:(s,pts)=>s?'<b>'+s.flag.filter(Boolean).length+'</b> of '+pts.length+' points flagged (score ≥ '+fmt(s.th,3)+'). Background colour = anomaly score: red regions are easy to isolate. Click to add points.':'Add at least 8 points.'});
+};
+
+/* 18 DBSCAN */
+function dbscan(P,eps,minPts){const n=P.length,lab=new Array(n).fill(undefined),core=new Array(n).fill(false);const nb=i=>{const o=[];for(let j=0;j<n;j++)if(Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)<=eps)o.push(j);return o};let cid=0;
+  for(let i=0;i<n;i++){if(lab[i]!==undefined)continue;const N=nb(i);if(N.length<minPts){lab[i]=-1;continue}core[i]=true;lab[i]=cid;const q=[...N];while(q.length){const j=q.pop();if(lab[j]===-1)lab[j]=cid;if(lab[j]!==undefined)continue;lab[j]=cid;const Nj=nb(j);if(Nj.length>=minPts){core[j]=true;q.push(...Nj)}}cid++}
+  return{lab,core,k:cid}}
+DEMOS.dbscan=root=>{
+  let es,mp;
+  PointsApp(root,{datasets:DS_CLUSTER,hover:true,
+    ui:(P,api)=>{es=P.slider('eps (radius)',.02,.2,.005,.06,api.refresh,v=>fmt(v,3));mp=P.slider('minPts',2,15,1,5,api.refresh)},
+    build:pts=>pts.length?dbscan(pts,es.get(),mp.get()):null,
+    draw:(api,s,pts,m)=>{const C=api.C,g=C.ctx;if(m){g.beginPath();g.arc(C.X(m.x),C.Y(m.y),es.get()*C.w,0,7);g.fillStyle='rgba(120,120,120,.12)';g.fill();g.strokeStyle=cssv('--muted');g.setLineDash([4,3]);g.stroke();g.setLineDash([])}if(!s)return;
+      pts.forEach((p,i)=>{const l=s.lab[i];g.beginPath();g.arc(C.X(p.x),C.Y(p.y),s.core[i]?6:4,0,7);if(l===-1){g.strokeStyle='#8a97a3';g.lineWidth=2;g.beginPath();g.moveTo(C.X(p.x)-4,C.Y(p.y)-4);g.lineTo(C.X(p.x)+4,C.Y(p.y)+4);g.moveTo(C.X(p.x)+4,C.Y(p.y)-4);g.lineTo(C.X(p.x)-4,C.Y(p.y)+4);g.stroke()}else{g.fillStyle=PAL[l%PAL.length];g.fill();g.lineWidth=1.5;g.strokeStyle=cssv('--panel');g.stroke()}})},
+    info:s=>s?'<b>'+s.k+'</b> clusters, <b>'+s.lab.filter(l=>l===-1).length+'</b> noise points (×). Big dots = core points, small dots = border points. HDBSCAN (not included here) removes the need to pick one eps; it is available in scikit-learn.':'Add points.'});
+};
+
+/* 19 Gaussian mixture */
+function gmmE(P,comp){const R=[];let ll=0;for(const p of P){const r=comp.map(q=>{const det=q.a*q.c-q.b*q.b,dx=p.x-q.mx,dy=p.y-q.my,m=(q.c*dx*dx-2*q.b*dx*dy+q.a*dy*dy)/det;return q.w*Math.exp(-.5*m)/(2*Math.PI*Math.sqrt(det))});const s=sum(r)||1e-300;ll+=Math.log(s);R.push(r.map(v=>v/s))}return{R,ll}}
+function gmmM(P,R,comp){return comp.map((q,k)=>{let N=0,mx=0,my=0;P.forEach((p,i)=>{const r=R[i][k];N+=r;mx+=r*p.x;my+=r*p.y});if(N<1e-6)return q;mx/=N;my/=N;let a=0,b=0,c=0;P.forEach((p,i)=>{const r=R[i][k],dx=p.x-mx,dy=p.y-my;a+=r*dx*dx;b+=r*dx*dy;c+=r*dy*dy});return{mx,my,a:a/N+1e-4,b:b/N,c:c/N+1e-4,w:N/P.length}})}
+DEMOS.gmm=root=>{
+  let ks,stop=null;
+  const blend=(r)=>{let R=0,G=0,B=0;r.forEach((v,k)=>{const c=hex2rgb(PAL[k%PAL.length]);R+=v*c[0];G+=v*c[1];B+=v*c[2]});return'rgb('+Math.round(R)+','+Math.round(G)+','+Math.round(B)+')'};
+  const step=s=>{const e=gmmE(s.pts,s.comp);s.R=e.R;s.ll=e.ll;s.comp=gmmM(s.pts,e.R,s.comp);s.iter++};
+  const api=PointsApp(root,{datasets:DS_CLUSTER,hover:true,
+    ui:(P,a)=>{ks=P.slider('Components k',1,6,1,3,a.refresh);P.button('Step (E then M)',()=>{const s=a.S.state;if(s){step(s);a.render();a.updateInfo()}});P.button('Run',()=>{const s=a.S.state;if(!s)return;if(stop){stop();stop=null;return}let n=0;stop=loop(()=>{step(s);a.render();a.updateInfo();if(++n>60){stop();stop=null}},150)},'primary');P.button('Re-init',a.refresh)},
+    build:pts=>{if(stop){stop();stop=null}if(pts.length<4)return null;const k=Math.min(ks.get(),pts.length);const idx=shuffle(pts.map((_,i)=>i)).slice(0,k);const comp=idx.map(i=>({mx:pts[i].x,my:pts[i].y,a:.02,b:0,c:.02,w:1/k}));return{pts:[...pts],comp,R:pts.map(()=>comp.map(()=>1/k)),ll:NaN,iter:0}},
+    draw:(a,s,pts,m)=>{const C=a.C,g=C.ctx;if(!s)return;drawPts(C,s.pts,{color:p=>blend(s.R[s.pts.indexOf(p)])});
+      s.comp.forEach((q,k)=>{const t=(q.a+q.c)/2,d=Math.sqrt(((q.a-q.c)/2)**2+q.b*q.b),l1=t+d,l2=Math.max(t-d,1e-8),ang=.5*Math.atan2(2*q.b,q.a-q.c);for(const sg of[1,2]){g.beginPath();g.ellipse(C.X(q.mx),C.Y(q.my),Math.sqrt(l1)*sg*C.w,Math.sqrt(l2)*sg*C.w,-ang,0,2*Math.PI);g.strokeStyle=PAL[k%PAL.length];g.lineWidth=sg===1?3:1.5;g.stroke()}});
+      if(m){const r=gmmE([m],s.comp).R[0];label(g,r.map((v,k)=>String.fromCharCode(65+k)+' '+Math.round(v*100)+'%').join('  '),C.X(m.x)+10,C.Y(m.y)-10,{bg:cssv('--panel')})}},
+    info:s=>s?'<b>Iteration</b> '+s.iter+' &nbsp; <b>Log-likelihood</b> '+fmt(s.ll,2)+'. Point colour = soft membership (blends when a point is shared). Rings are the 1σ and 2σ contours of each Gaussian. Hover to read memberships.':'Add at least 4 points.'});
+};
+
+/* 20 One-Class SVM + LOF */
+function trainOCSVM(X,nu,gamma){const n=X.length,kern=(u,v)=>Math.exp(-gamma*((u[0]-v[0])**2+(u[1]-v[1])**2));const K=Array.from({length:n},()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=i;j<n;j++)K[i][j]=K[j][i]=kern(X[i],X[j]);
+  const Cu=1/(nu*n),a=new Float64Array(n).fill(1/n);const g=new Float64Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<n;j++)s+=K[i][j]*a[j];g[i]=s}
+  for(let it=0;it<4000;it++){let i=-1,j=-1,gi=Infinity,gj=-Infinity;for(let k=0;k<n;k++){if(a[k]<Cu-1e-12&&g[k]<gi){gi=g[k];i=k}if(a[k]>1e-12&&g[k]>gj){gj=g[k];j=k}}if(i<0||j<0||gj-gi<1e-6)break;const eta=Math.max(K[i][i]+K[j][j]-2*K[i][j],1e-12);const d=Math.min((gj-gi)/eta,Cu-a[i],a[j]);a[i]+=d;a[j]-=d;for(let k=0;k<n;k++)g[k]+=d*(K[k][i]-K[k][j])}
+  let rs=0,rc=0;for(let k=0;k<n;k++)if(a[k]>1e-9&&a[k]<Cu-1e-9){rs+=g[k];rc++}let rho;if(rc)rho=rs/rc;else{let lo=-Infinity,hi=Infinity;for(let k=0;k<n;k++){if(a[k]>1e-9)lo=Math.max(lo,g[k]);if(a[k]<Cu-1e-9)hi=Math.min(hi,g[k])}rho=Number.isFinite(lo)&&Number.isFinite(hi)?(lo+hi)/2:mean(Array.from(g))}
+  const sv=[];for(let k=0;k<n;k++)if(a[k]>1e-9)sv.push({x:X[k],a:a[k]});return{f:x=>sum(sv.map(s=>s.a*kern(s.x,x)))-rho}}
+function lof(P,k){const n=P.length,D=P.map(p=>P.map(q=>Math.hypot(p.x-q.x,p.y-q.y)));const nb=D.map((r,i)=>r.map((d,j)=>[d,j]).filter(([,j])=>j!==i).sort((a,b)=>a[0]-b[0]).slice(0,k));const kd=nb.map(a=>a[a.length-1][0]);
+  const lrd=nb.map(a=>1/(mean(a.map(([d,j])=>Math.max(kd[j],d)))+1e-12));return nb.map((a,i)=>mean(a.map(([,j])=>lrd[j]))/lrd[i])}
+DEMOS.ocsvm=root=>{
+  let nus,gs,ks,lt;
+  PointsApp(root,{datasets:DS_ANOM,second:{w:480,h:480},
+    ui:(P,api)=>{nus=P.slider('OC-SVM ν',.02,.5,.01,.08,api.refresh);gs=P.slider('OC-SVM γ',.2,15,.1,2.5,api.refresh);ks=P.slider('LOF neighbors k',2,30,1,10,api.refresh);lt=P.slider('LOF flag threshold',1,3,.05,1.5,api.refresh)},
+    build:(pts,api)=>{if(pts.length<8)return null;const sc=p=>[(p.x-.5)*3,(p.y-.5)*3];const m=trainOCSVM(pts.map(sc),nus.get(),gs.get());const fv=pts.map(p=>m.f(sc(p)));const fs=Math.max(...fv.map(Math.abs),1e-6);
+      const pred=(x,y)=>{const v=clamp(.5+m.f(sc({x,y}))/(2*fs),0,1);return[1-v,v]};const L=lof(pts,Math.min(ks.get(),pts.length-1));return{layer:regionLayer(api.C,pred,7),out:fv.map(v=>v<-1e-9),L}},
+    draw:(api,s,pts)=>{const C=api.C,g=C.ctx;label(g,'One-Class SVM',10,18,{size:13});if(s)showLayer(C,s.layer);drawPts(C,pts,{color:p=>s&&s.out[pts.indexOf(p)]?PAL[5]:PAL[1]});
+      const C2=api.C2,h=C2.ctx;C2.clear();label(h,'Local Outlier Factor (circle size = score)',10,18,{size:13});if(!s)return;pts.forEach((p,i)=>{const l=s.L[i],bad=l>=lt.get();h.beginPath();h.arc(C2.X(p.x),C2.Y(p.y),3+Math.max(0,l-1)*9,0,7);h.strokeStyle=bad?PAL[5]:'#8a97a3';h.lineWidth=bad?2.5:1;h.stroke();h.beginPath();h.arc(C2.X(p.x),C2.Y(p.y),2.5,0,7);h.fillStyle=bad?PAL[5]:PAL[1];h.fill()})},
+    info:s=>s?'<b>OC-SVM</b>: blue area = “normal”, orange = outside; <b>'+s.out.filter(Boolean).length+'</b> training points fall outside. <b>LOF</b>: <b>'+s.L.filter(l=>l>=lt.get()).length+'</b> points have LOF ≥ '+fmt(lt.get(),2)+' (a score near 1 means “as dense as neighbors”).':'Add at least 8 points.'});
+};
+
+/* ================= business-case advisor ================= */
+const PROF={
+ linreg:{acc:1,ease:3,rt:3,wide:1,text:0},logreg:{acc:2,ease:3,rt:3,wide:2,text:2},tree:{acc:1,ease:3,rt:3,wide:1,text:0},svm:{acc:2,ease:1,rt:2,wide:3,text:2,img:1},
+ knn:{acc:2,ease:3,rt:1,wide:0,text:0},pca:{acc:2,ease:2,rt:3,wide:3,text:0},forest:{acc:3,ease:3,rt:2,wide:2,text:0},kmeans:{acc:2,ease:3,rt:3,wide:1,text:0},
+ nb:{acc:1,ease:3,rt:3,wide:3,text:3},gboost:{acc:3,ease:2,rt:2,wide:2,text:0},nn:{acc:3,ease:0,rt:2,wide:3,text:1,img:3},hier:{acc:2,ease:2,rt:1,wide:1,text:0},
+ reg:{acc:2,ease:2,rt:3,wide:3,text:1},rl:{acc:2,ease:0,rt:2,wide:1,text:0},assoc:{acc:2,ease:3,rt:2,wide:1,text:0},ts:{acc:2,ease:3,rt:3,wide:0,text:0},
+ iforest:{acc:2,ease:2,rt:3,wide:2,text:0},dbscan:{acc:2,ease:2,rt:2,wide:0,text:0},gmm:{acc:2,ease:2,rt:3,wide:1,text:0},ocsvm:{acc:2,ease:1,rt:2,wide:1,text:0}};
+const APPLY={
+ linreg:'Fit a line through past cases to estimate a number (price, duration, cost) and read each input’s effect straight from its coefficient.',
+ logreg:'Score each case with a probability (for example 73% likely to churn), then choose a cut-off that matches the cost of mistakes.',
+ tree:'Learn a set of if/then rules you can print and review with domain experts.',
+ svm:'Draw the widest-margin boundary between classes; strong when you have many features but modest numbers of rows.',
+ knn:'Look up the k most similar past cases and copy their outcome. Great for “people like this” explanations.',
+ pca:'Compress many correlated columns into a handful of components before clustering, plotting or modelling.',
+ forest:'Average hundreds of decorrelated trees for a robust, low-tuning model with feature-importance rankings.',
+ kmeans:'Split customers or records into k groups by similarity, then design a different action for each group.',
+ nb:'Count how often words or attributes occur with each class: a fast, tiny-data baseline, especially for text.',
+ gboost:'Chain small trees, each fixing the last one’s errors. Usually the most accurate choice on structured business data.',
+ nn:'Learn features directly from raw images, audio or text. Needs lots of data and compute.',
+ hier:'Build a tree of nested groups so you can choose the number of segments after seeing the structure.',
+ reg:'Add a penalty to a linear or logistic model to prune useless columns (Lasso) or stabilise correlated ones (Ridge, Elastic Net).',
+ rl:'Let an agent learn a policy for sequential decisions by trial and reward, ideally inside a simulator.',
+ assoc:'Mine “if X then Y” rules from baskets, ranked by support, confidence and lift.',
+ ts:'Model trend and seasonality explicitly and get forecasts with uncertainty bands.',
+ iforest:'Flag points that are easy to isolate with random splits. No labeled anomalies needed.',
+ dbscan:'Find arbitrarily shaped dense groups and automatically mark sparse points as noise.',
+ gmm:'Soft-cluster with probabilities and tilted ellipses; the fitted density doubles as an anomaly score.',
+ ocsvm:'Learn the boundary of “normal” from clean data, or score local-density deviations with LOF.'};
+const PRIM={num:['linreg','reg','gboost','forest'],cat:['logreg','tree','forest','gboost'],group:['kmeans','hier'],simplify:['pca'],basket:['assoc'],time:['ts'],reward:['rl'],anomaly:['iforest','ocsvm']};
+const SEC={num:['nn','knn','svm','tree'],cat:['svm','knn','nb','nn','reg'],group:['dbscan','gmm','pca'],simplify:['reg'],basket:['knn'],time:['gboost','reg','linreg'],reward:['gboost','logreg'],anomaly:['dbscan','gmm']};
+const SUPERVISED=['linreg','logreg','tree','svm','knn','forest','gboost','nn','reg','nb'];
+const GOALTXT={num:'predicting a number',cat:'predicting a category',group:'finding natural groups',simplify:'simplifying many features',basket:'finding items that occur together',time:'forecasting over time',reward:'learning sequential decisions',anomaly:'spotting unusual cases'};
+const BIZ={
+ num:{metrics:['Mean absolute error in real units (dollars, days): the number a manager understands.','RMSE if big misses are especially costly.','Compare with today’s baseline (an average or a simple rule). The model must beat it by enough to pay for the effort.'],data:['Past records with the true numeric outcome.','Inputs that are available at prediction time, not only after the fact.','Enough history to cover seasons, price changes and edge cases.'],pit:['Leakage: a column that secretly contains the answer or is only known later.','Extrapolating far outside the range of the training data.','Outliers dragging simple models around. Always inspect the residuals.']},
+ cat:{metrics:['Precision and recall (or F1) rather than raw accuracy, especially when the positive class is rare.','PR-AUC or ROC-AUC to compare models independent of the threshold.','Choose the threshold from the cost of a false alarm versus a miss, and report expected savings.'],data:['Historical cases with a reliable known label (churned or not, fraud or not).','Features that are available at decision time.','Enough examples of the rare class (hundreds or more is a practical minimum).'],pit:['Class imbalance making “99% accuracy” meaningless.','Labels that are noisy or arrive months later.','Leakage and random splits on time-ordered data. Use a time-based hold-out.']},
+ group:{metrics:['Silhouette score and an elbow chart as a quick sanity check.','Stability: do you get similar groups on a different sample?','The real test: does each group call for a different action or message?'],data:['One row per entity (customer, patient, store) with behaviour or attribute columns.','Numeric features on comparable scales. Standardise first.','No labels needed.'],pit:['Forcing k groups on data that has no clear clusters.','Unscaled features letting one column dominate.','Groups that are statistically tidy but not actionable.']},
+ simplify:{metrics:['Cumulative variance explained (80–95% is a common target).','Performance of your downstream model with fewer features.','Whether you can still explain what each component means.'],data:['A numeric table with many correlated columns.','Standardised features and handled missing values.'],pit:['Components are blends of columns and lose direct meaning.','PCA only captures linear structure. t-SNE and UMAP are for visualisation, not modelling.','Fitting on all data before splitting leaks information.']},
+ basket:{metrics:['Support, confidence and lift per rule. Prioritise high lift.','Incremental revenue in an A/B test of the bundle or shelf placement.','The number of rules you can actually act on.'],data:['Transaction-level data: one row per basket, visit or session with its items.','Consistent item names or categories (roll SKUs up if rules are too sparse).'],pit:['Thousands of trivial rules. Filter by lift and support.','Popular items appearing everywhere: check lift, not just confidence.','Correlation is not causation. Test before rearranging the store.']},
+ time:{metrics:['MAE, RMSE or quantile loss on a rolling-origin backtest, never a random split.','Always beat the seasonal-naive forecast (“same as last year”) first.','Calibration of the prediction intervals.'],data:['A regular series spanning several seasons (2–3 years for yearly seasonality).','Known future drivers: holidays, promotions, price changes.','Consistent timestamps and a plan for gaps.'],pit:['Shuffling time-ordered data in cross-validation.','Structural breaks (a pandemic, a new competitor) the model has never seen.','Hand-tuning one model per series when you have hundreds. Consider a global model.']},
+ reward:{metrics:['Cumulative reward in a simulator, or offline policy evaluation, before going live.','An A/B test against the current rule-based policy.','Safety constraints and worst-case behaviour.'],data:['A simulator, or logged histories of state, action and outcome.','A clear reward that reflects the real business objective.','Defined safe actions and guardrails.'],pit:['A badly specified reward that the agent happily exploits.','Needing millions of trials you cannot afford in the real world.','A supervised model plus rules often gets most of the value. Try that first.']},
+ anomaly:{metrics:['Precision@k: of the top k flagged, how many were truly interesting (as judged by analysts).','The alert volume your team can actually review.','Recall on any known past incidents.'],data:['Mostly-normal historical data; any confirmed incidents are for validation.','Behaviour features per entity, scaled sensibly.'],pit:['A contamination rate chosen arbitrarily. Tune it against analyst workload.','Anomalies that form their own dense cluster.','Drift: “normal” changes, so refit regularly.']}};
+const KW={
+ num:[['price',2],['cost',1],['revenue',1],['how much',3],['how many',2],['how long',3],['length of stay',3],['estimate',1],['amount',1],['salary',2],['yield',1],['regression',3],['temperature',1],['duration',1],['lifetime value',3],['\\bltv\\b',3],['value of',1]],
+ cat:[['churn',3],['cancel',2],['classif',3],['spam',3],['default',2],['approve',2],['likely to',2],['probability',1],['risk of',2],['diagnos',2],['readmission',3],['yes/no',3],['which (category|type)',2],['sentiment',3],['no-show',3],['conversion',2],['predict (whether|if|which)',3],['fraud',1],['detect (disease|pneumonia|cancer)',2],['\\bclassify',2]],
+ group:[['segment',3],['cluster',3],['persona',3],['\\bgroups?\\b',1],['similar (customers|patients|users)',2],['types of',1],['discover',1]],
+ simplify:[['too many (columns|features|variables)',4],['reduce (the )?(number of )?(columns|features|dimensions)',4],['dimension',3],['compress',2],['visuali[sz]e',1],['correlated (features|columns|variables)',2],['which features matter',1]],
+ basket:[['basket',4],['bought together',4],['cross-sell',3],['bundle',3],['frequently (bought|purchased)',4],['co-occur',4],['also buy',3],['drug.?drug',2]],
+ time:[['forecast',3],['next (week|month|quarter|year|day|hour)',2],['seasonal',3],['over time',1],['time series',4],['\\btrend',1],['weekly',1],['daily',1],['monthly',1],['demand planning',3],['inventory',1],['projection',1]],
+ reward:[['reinforcement',4],['optimi[sz]e (decisions|sequence|policy|timing)',3],['\\bpolicy',1],['\\bagent',2],['robot',3],['dynamic pricing',3],['when to (send|nudge|intervene|escalate)',3],['sequence of decisions',4],['trial and error',3],['\\breward',3],['adaptive',1]],
+ anomaly:[['anomal',4],['outlier',4],['unusual',3],['fraud',2],['intrusion',3],['defect',2],['\\bfaults?\\b|failure',1],['\\brare\\b',1],['suspicious',3],['abnormal',3],['early warning',1],['deviat',2]]};
+const EXAMPLES=[
+ ['Customer churn','Predict which of our 20,000 customers will cancel next quarter. We have 3 years of labeled history and the retention team needs to understand why customers leave.'],
+ ['Demand forecast','Forecast weekly demand for our products for inventory planning. We have 4 years of monthly sales with strong seasonality and holiday spikes.'],
+ ['Patient segments','Segment our patients into groups so care managers can design different programs. We have utilization and cost data for about 30,000 patients and no labels.'],
+ ['Fraud / odd claims','Spot unusual insurance claims. We have millions of transactions but only a handful of confirmed fraud cases.'],
+ ['Bundles','Find which products are frequently bought together so we can bundle and place them near each other in the store.'],
+ ['X-ray images','Classify chest X-ray images for pneumonia. We have 50,000 labeled images and need to run it in real time at the clinic.'],
+ ['House prices','Estimate a home price from size, location and age. We have about 2,000 past listings and must be able to explain the estimate to buyers.'],
+ ['Readmission risk','Predict 30-day hospital readmission for 1,500 patients with 300 lab and claims columns. Clinicians need a short list of the drivers and must be able to audit the model.'],
+ ['Patient nudges','Decide when to send reminder nudges to patients to maximize medication adherence, learning from how they respond over time.']];
+const GOAL_LABEL=id=>GOALS.find(g=>g.id===id).t;
+const OPT={
+ labels:[['yes','Yes, plenty of examples with known outcomes'],['some','A few, or only partly'],['no','No labels']],
+ data:[['tab','Tables / spreadsheets'],['text','Free text'],['media','Images, audio or video'],['time','Measurements ordered in time'],['basket','Transactions / baskets']],
+ size:[['xs','Under 500 rows'],['m','500 to 50,000'],['l','50,000 to 1 million'],['xl','Over 1 million']],
+ wide:[['few','A modest number of columns'],['many','Hundreds+ of columns, or more columns than rows']],
+ explain:[['must','Must be explainable (regulated, audited, clinical)'],['helpful','Helpful, not required'],['no','Not needed']],
+ stakes:[['normal','Moderate or low'],['high','High (health, lending, safety, legal)']],
+ rt:[['no','Batch / offline is fine'],['yes','Real-time predictions needed']],
+ prio:[['accuracy','Best accuracy'],['ease','Fast and easy to build and maintain'],['explain','Easy to explain']]};
+const DEFQ={goal:'',labels:'yes',data:'tab',size:'m',wide:'few',explain:'helpful',stakes:'normal',rt:'no',prio:'accuracy'};
+
+function parseCase(raw){
+  const t=raw.toLowerCase(),f={},found=[];let best=null,bs=0;
+  for(const g in KW){let s=0;for(const[p,w]of KW[g])if(new RegExp(p,'i').test(t))s+=w;if(s>bs){bs=s;best=g}}
+  if(best&&bs>=2){f.goal=best;found.push('Goal: '+GOAL_LABEL(best))}
+  if(/(image|photo|x-?ray|radiograph|\bmri\b|\bct scan|video|audio|speech|voice|handwrit|retina|ecg strip|waveform)/.test(t)){f.data='media';found.push('Data: images, audio or video')}
+  else if(/(free[- ]?text|clinical notes|\bnotes\b|emails?\b|reviews?\b|tweets?|transcripts?|documents?\b|\bchat|sentiment|\btext\b|support tickets?)/.test(t)){f.data='text';found.push('Data: text')}
+  else if(f.goal==='time')f.data='time';else if(f.goal==='basket')f.data='basket';
+  const m=t.match(/(\d[\d,]*\.?\d*)\s*(k|mm|m|million|thousand|billion|b)?\s*\+?\s*(?:[a-z-]+\s+)?(rows|records|customers|patients|transactions|users|samples|images|examples|observations|cases|claims|orders|visits|sessions|loans|accounts|employees|listings|members)/);
+  let n=null;if(m){n=parseFloat(m[1].replace(/,/g,''));const u=m[2];if(u==='k'||u==='thousand')n*=1e3;else if(u==='m'||u==='mm'||u==='million')n*=1e6;else if(u==='b'||u==='billion')n*=1e9}
+  else if(/(millions?|billions?) of/.test(t))n=2e6;else if(/hundreds of thousands/.test(t))n=2e5;else if(/(tens of thousands|thousands of)/.test(t))n=2e4;else if(/(hundreds of (rows|records|patients|customers|samples|cases)|a few hundred|small (data ?set|sample))/.test(t))n=300;
+  if(n!==null&&isFinite(n)){f.size=n<500?'xs':n<5e4?'m':n<=1e6?'l':'xl';found.push('Size: about '+(n>=1e6?fmt(n/1e6,1)+' million':Math.round(n).toLocaleString())+' rows')}
+  const cm=t.match(/(\d[\d,]*)\s*(?:[a-z-]+\s+){0,3}(columns|features|variables|attributes|fields|genes)/);
+  if((cm&&+cm[1].replace(/,/g,'')>=100)||/(high[- ]dimensional|genom|gene expression|hundreds of (columns|features|variables)|thousands of (columns|features|variables))/.test(t)){f.wide='many';found.push('Many columns')}
+  if(/(no labels|unlabell?ed|don'?t have (any )?labels|without (any )?labels|not labell?ed|no (known|historical) (outcomes|answers|examples)|no confirmed)/.test(t)){f.labels='no';found.push('No labels')}
+  else if(/(very few|only a few|few (confirmed|known|labell?ed)|handful of|limited labels|partially labell?ed)/.test(t)){f.labels='some';found.push('Few labels')}
+  else if(/(labell?ed|historical (outcomes|data|records|results)|past (outcomes|examples|cases)|known (outcome|answers)|ground truth|years? of (history|data|records|sales)|we know (who|which)|track record)/.test(t)){f.labels='yes';found.push('Labeled history available')}
+  if(f.labels===undefined&&f.goal)f.labels=['num','cat','time'].includes(f.goal)?'yes':'no';
+  if(/(explain|interpret|transparen|audit|regulat|clinician|compliance|justify|\bdrivers\b|reason code|adverse action|fair lending|gdpr|understand (why|what|how)|why (customers|patients|users|they|it|people)|\breasons?\b)/.test(t)){f.explain='must';found.push('Must be explainable')}
+  else if(/(black[- ]box (is )?(ok|fine|acceptable)|accuracy (is )?(all that matters|matters most))/.test(t))f.explain='no';
+  if(/(patient|clinical|medical|diagnos|\blend|loan|credit|insurance|legal|safety|regulat|hiring|health)/.test(t)){f.stakes='high';found.push('High-stakes domain')}
+  if(/(real[- ]time|instant|milliseconds|\blive\b|streaming|on[- ]device|at checkout)/.test(t)){f.rt='yes';found.push('Real-time')}
+  if(/(\bfast\b|quick|simple|prototype|small team|low maintenance|no data scientists?)/.test(t))f.prio='ease';else if(f.explain==='must')f.prio='explain';
+  return{f,found}}
+
+function recommend(q){
+  const G=q.goal;if(!G)return null;const cand=new Map(),notes=[];
+  PRIM[G].forEach(id=>cand.set(id,{id,base:50,tier:'primary'}));SEC[G].forEach(id=>{if(!cand.has(id))cand.set(id,{id,base:30,tier:'secondary'})});
+  if(G==='time'&&(q.size==='l'||q.size==='xl'))cand.set('nn',{id:'nn',base:30,tier:'secondary'});
+  if(G==='anomaly'&&q.labels!=='no'){['forest','gboost','logreg'].forEach(id=>cand.set(id,{id,base:q.labels==='yes'?46:34,tier:'secondary',supAnom:true}));notes.push(q.labels==='yes'?'You have labeled examples of the unusual cases, so a supervised classifier will usually beat unsupervised anomaly detection. Keep an anomaly detector too, to catch new kinds of problems.':'With only a few confirmed cases, use unsupervised detection to find candidates, then use the confirmed cases to validate and tune the threshold.')}
+  if((G==='cat'||G==='num')&&q.data==='media')cand.set('nn',{id:'nn',base:52,tier:'primary'});
+  if((G==='cat'||G==='num')&&q.labels==='no'){(G==='cat'?['iforest','kmeans']:['pca','kmeans']).forEach(id=>cand.set(id,{id,base:30,tier:'secondary',proxy:true}));notes.push('Predicting a '+(G==='cat'?'category':'number')+' needs labeled examples (past cases with the known answer). Options: label a sample (even a few hundred rows helps), look for a proxy outcome you already record, or explore the data with the unsupervised methods below while you collect labels.')}
+  const out=[];
+  for(const c of cand.values()){
+    const a=BYID[c.id],at=a.attr,P=PROF[c.id];let s=c.base;const why=[],warn=[];
+    if(c.tier==='primary')why.push('A standard first choice for '+GOALTXT[G]);if(G==='reward'&&c.id==='rl'){s+=18;why.push('The method designed for sequential decisions with feedback')}
+    if(c.supAnom)why.push('With confirmed examples, a supervised classifier usually beats unsupervised detection');
+    if(c.proxy)why.push('Needs no labels, so it can help you explore while labels are collected');
+    if(SUPERVISED.includes(c.id)&&(G==='cat'||G==='num')){if(q.labels==='no'){s-=30;warn.push('Needs labeled examples, which you do not have yet')}else if(q.labels==='some'){s-=6;warn.push('Check you have enough labeled examples (hundreds at least)')}}
+    if(q.size==='xs'){s+=at.s*5;if(at.s>=3)why.push('Works well with limited data');if(at.s===0){s-=15;warn.push('Needs far more data than you have; high risk of overfitting')}}
+    else if(q.size==='m')s+=(at.s+at.l)*2;
+    else{s+=at.l*(q.size==='xl'?5:4);if(at.l>=3)why.push('Scales to large datasets');if(at.l<=1){s-=q.size==='xl'?14:8;warn.push('Gets slow or memory-hungry at this size')}}
+    if(q.explain==='must'){s+=at.i*7;if(at.i>=3)why.push('Easy to explain to non-technical stakeholders');if(at.i===0){s-=20;warn.push('A black box: hard to justify where explanations are required')}else if(at.i===1){s-=6;warn.push('Needs extra tooling (SHAP, partial dependence) to explain')}}
+    else if(q.explain==='helpful')s+=at.i*2.5;
+    if(q.stakes==='high')s+=at.i*2;
+    if(q.prio==='accuracy'){s+=P.acc*5;if(P.acc>=3)why.push('Typically among the most accurate on this kind of data')}
+    else if(q.prio==='ease'){s+=P.ease*5;if(P.ease>=3)why.push('Quick to build, tune and maintain')}
+    else s+=at.i*4;
+    if(q.data==='media'){s+=(P.img||0)*8;if((P.img||0)<=1){s-=15;warn.push('Needs hand-built features for images or audio; a neural network usually works better')}else why.push('Learns directly from raw images, audio or text')}
+    else if(q.data==='text'){s+=at.u*3+P.text*5;if(P.text>=2)why.push('Works well on word-count features from text')}
+    else if(q.data==='time'){if(c.id==='ts'){s+=12;why.push('Built for time-ordered data with trend and seasonality')}if(c.id==='gboost'){s+=4;why.push('Works well on engineered lag and calendar features')}}
+    else if(q.data==='basket'){if(c.id==='assoc')s+=12}
+    else if(q.data==='tab'&&c.id==='nn'&&G!=='time'){s-=8;warn.push('Usually unnecessary for tabular data; tree ensembles tend to match or beat it')}
+    if(q.wide==='many'){s+=P.wide*4;if(P.wide>=3)why.push('Handles many columns relative to rows');if(P.wide===0)warn.push('Struggles with many columns (distances lose meaning)')}
+    if(q.rt==='yes'){s+=P.rt*3;if(P.rt>=3)why.push('Very fast predictions');if(P.rt<=1)warn.push('Slow predictions: compares each new case with all stored data')}
+    if(c.id==='hier'&&(q.size==='l'||q.size==='xl'))warn.push('Hierarchical clustering is impractical beyond about 10,000 rows; cluster a sample or use K-Means');
+    out.push({id:c.id,s,tier0:c.tier,why:[...new Set(why)],warn:[...new Set(warn)]})}
+  out.sort((a,b)=>b.s-a.s);const mx=out[0].s;
+  out.forEach((r,i)=>{r.fit=clamp(Math.round(100*r.s/mx),6,100);r.tier=r.s<=0?'Not recommended':i===0?'Best first choice':r.s>=.85*mx?'Strong alternative':r.s>=.6*mx?'Worth considering':'Weak fit, use with care'});
+  if(q.stakes==='high')notes.push('High-stakes domain: validate on a held-out, time-based sample, keep a human in the loop, test for bias across subgroups and document limitations. This guide is educational and is not a clinical, legal or financial determination.');
+  if(q.size==='xs')notes.push('With under ~500 rows, keep models simple, use cross-validation and ask whether a rule or a simple statistic already solves the problem.');
+  if(G==='reward')notes.push('Reinforcement learning is the most expensive option. A supervised model plus business rules often captures most of the value, so try that as a baseline first.');
+  if(G==='time')notes.push('Always benchmark against a seasonal-naive forecast (“same as last year”). If a fancy model cannot beat it on a rolling backtest, do not ship it.');
+  if(q.rt==='yes')notes.push('Real-time: precompute what you can, keep features cheap to compute and budget for latency in your evaluation.');
+  if(q.explain==='must'&&out[0].id==='nn')notes.push('You need explanations but the top ranked model is a black box. Consider a simpler model on extracted features, or plan for post-hoc explanation tooling.');
+  return{list:out,notes}}
+
+const dots=n=>'●'.repeat(n)+'○'.repeat(3-n);
+function plan(q,list){const G=q.goal,B=BIZ[G];const ok=list.filter(r=>r.s>0);const simple=ok.find(r=>PROF[r.id].ease>=3&&BYID[r.id].attr.i>=2)||ok[0];const chall=ok.find(r=>r.id!==simple.id&&PROF[r.id].acc>=3)||ok.find(r=>r.id!==simple.id);
+  const nm=id=>BYID[id].name.replace(/ \(.*\)/,'');const sup=G==='num'||G==='cat';
+  const steps=[['Pin down the decision','Write down what decision the output will change, who acts on it, what a wrong answer costs and what the process achieves today. That is your baseline and your business case.'],
+   ['Get the data right',B.data[0]+' '+(B.data[1]||'')],
+   ['Start with a baseline',sup||G==='time'?'Build '+nm(simple.id)+' first'+(chall?'. It is quick, easy to explain and sets the bar.':'.'):'Start with '+nm(simple.id)+' and look at the results with a domain expert before trusting them.'],
+   chall?['Try a challenger','Then try '+nm(chall.id)+'. Keep it only if it beats the baseline by enough to justify the extra complexity.']:null,
+   ['Validate honestly',B.metrics[0]],
+   ['Pilot, then monitor','Run it alongside the current process with a human in the loop, measure business impact, and watch for data drift before scaling.']].filter(Boolean);return steps}
+
+function advisorPage(m){
+  const qs=new URLSearchParams(location.hash.split('?')[1]||'');const q={...DEFQ};let text=qs.get('t')||'';let found=[];
+  for(const k in q)if(qs.has(k))q[k]=qs.get(k);
+  if(text&&!qs.has('goal')&&!qs.has('g')){const r=parseCase(text);Object.assign(q,r.f);found=r.found}
+  if(qs.has('g'))q.goal=qs.get('g');
+  const canvas={decision:'',who:'',baseline:'',target:''};
+  m.append(el('h2',{},'Business case advisor'),el('p',{class:'sub'},'Describe your situation in plain language, or answer the questions below. You will get ranked recommendations with reasons, trade-offs, a build plan and the metrics to judge success.'));
+  const ta=el('textarea',{placeholder:'Example: We run a clinic network. We want to predict which patients will miss appointments. We have 3 years of labeled history, about 40,000 visits, and front-desk staff need to understand the reasons.'});ta.value=text;
+  const exRow=el('div',{class:'ex'});EXAMPLES.forEach(([t,s])=>exRow.append(el('button',{class:'chipb',onclick:()=>{ta.value=s;analyze()}},t)));
+  const foundEl=el('div',{class:'found'});
+  const hero=el('div',{class:'card hero noprint'},el('h3',{},'1. Describe your business case'),ta,el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'primary',onclick:()=>analyze()},'Analyze my case'),el('span',{class:'ctl'},'or try an example:')),exRow,foundEl);
+  const sels={};const grid=el('div',{class:'formgrid'});
+  const mk=(key,label)=>{const s=el('select');if(key==='goal')s.append(el('option',{value:''},'— choose —'));(key==='goal'?GOALS.map(g=>[g.id,g.t+' ('+g.h+')']):OPT[key]).forEach(([v,t])=>s.append(el('option',{value:v},t)));s.value=q[key];s.addEventListener('change',()=>{q[key]=s.value;render()});sels[key]=s;grid.append(el('label',{},label,s))};
+  mk('goal','What do you want the model to do?');mk('labels','Do you have past examples with known outcomes?');mk('data','What kind of data?');mk('size','How many rows / examples?');mk('wide','How many columns?');mk('explain','Must you explain individual predictions?');mk('stakes','How costly is a wrong prediction?');mk('rt','When are predictions needed?');mk('prio','What matters most?');
+  const form=el('div',{class:'card noprint'},el('h3',{},'2. Check or refine the details'),grid);
+  const cv=el('div',{class:'card noprint'},el('h3',{},'3. Sharpen the business case (optional, included in the export)'));const cg=el('div',{class:'formgrid'});
+  [['decision','What decision will this output drive?'],['who','Who acts on it?'],['baseline','How is it done today (the baseline)?'],['target','What result would make this worthwhile?']].forEach(([k,l])=>{const i=el('input',{type:'text'});i.addEventListener('input',()=>canvas[k]=i.value);cg.append(el('label',{},l,i))});cv.append(cg);
+  const results=el('div');m.append(hero,form,cv,results);
+  function sync(){for(const k in sels)sels[k].value=q[k]}
+  function url(){const p=new URLSearchParams();for(const k in q)if(q[k]!==DEFQ[k]||k==='goal')p.set(k==='goal'?'g':k,q[k]);if(ta.value.trim())p.set('t',ta.value.trim().slice(0,500));try{history.replaceState(null,'','#/advisor?'+p.toString())}catch(e){}}
+  function analyze(){const r=parseCase(ta.value);Object.assign(q,DEFQ,r.f);if(!r.f.goal&&ta.value.trim().length>10)found=['I could not tell what you want to achieve. Please choose it in step 2.'];else found=r.found;sync();render()}
+  function render(){
+    foundEl.innerHTML='';if(found.length){if(found[0].startsWith('I could not'))foundEl.append(el('div',{class:'note'},found[0]));else foundEl.append(el('span',{class:'ctl'},'What I understood: '),...found.map(t=>el('span',{class:'chip'},t)))}
+    results.innerHTML='';url();const rec=recommend(q);
+    if(!rec){results.append(el('div',{class:'card'},el('p',{},'Choose what you want the model to do (step 2) or describe your case above, then click “Analyze my case”.')));return}
+    const{list,notes}=rec;results.append(el('h3',{style:'margin:18px 0 8px'},'Recommendations for '+GOAL_LABEL(q.goal)));
+    notes.forEach(n=>results.append(el('div',{class:'note'},n)));
+    list.filter(r=>r.s>0).slice(0,4).forEach((r,i)=>results.append(recCard(r,i)));
+    const top=list.filter(r=>r.s>0).slice(0,4);
+    const rows=top.map(r=>{const a=BYID[r.id],P=PROF[r.id];return el('tr',{},el('td',{},el('a',{href:'#/'+r.id},a.name.replace(/ \(.*\)/,''))),...[a.attr.i,a.attr.s,a.attr.l,a.attr.u,P.acc,P.ease,P.rt].map(v=>el('td',{class:'dots'},dots(v))))});
+    results.append(el('div',{class:'card'},el('h3',{},'Side by side (more dots is better)'),el('div',{style:'overflow:auto'},el('table',{},el('tr',{},...['Algorithm','Explainable','Small data','Big data','Images / text','Accuracy','Easy to build','Fast predictions'].map(h=>el('th',{},h))),rows))));
+    const steps=plan(q,list),B=BIZ[q.goal];
+    results.append(el('div',{class:'card'},el('h3',{},'Suggested plan'),el('ol',{class:'steps'},steps.map(([t,b])=>el('li',{},el('div',{},el('b',{},t),el('div',{style:'color:var(--muted)'},b)))))));
+    results.append(el('div',{class:'cols'},el('div',{class:'card'},el('h3',{},'How to measure success'),el('ul',{},B.metrics.map(t=>el('li',{},t)))),el('div',{class:'card'},el('h3',{},'Data you will need'),el('ul',{},B.data.map(t=>el('li',{},t))))));
+    results.append(el('div',{class:'card'},el('h3',{},'Common pitfalls for this kind of problem'),el('ul',{},B.pit.map(t=>el('li',{},t)))));
+    const weak=list.filter(r=>r.s<=0||r.fit<45).slice(0,5);if(weak.length)results.append(el('div',{class:'card'},el('h3',{},'Probably not the right fit here'),weak.map(r=>el('div',{class:'use'},el('b',{},BYID[r.id].name.replace(/ \(.*\)/,'')),el('span',{},r.warn[0]||'Ranks low for your priorities')))));
+    results.append(el('div',{class:'bar noprint'},el('button',{class:'primary',onclick:()=>copyText(summary(q,list,steps,B,notes,ta.value,canvas),'Summary copied')},'Copy summary'),el('button',{onclick:()=>download('ML-recommendation.md',summary(q,list,steps,B,notes,ta.value,canvas))},'Download as Markdown'),el('button',{onclick:()=>window.print()},'Print / save as PDF'),el('button',{onclick:()=>copyText(location.href,'Link copied')},'Copy link to this analysis')),el('p',{class:'sub',id:'toast'}))}
+  if(q.goal||text)render();else results.append(el('div',{class:'card'},el('p',{},'Waiting for your business case. Try one of the examples above.')));
+  sync()}
+function recCard(r,i){const a=BYID[r.id];return el('div',{class:'card rec'+(i===0?' top':'')},el('div',{class:'rechead'},el('span',{class:'rk'},String(i+1)),el('div',{},el('h4',{},a.name),el('div',{class:'sub'},r.tier+' · '+a.kind)),el('a',{class:'chip',href:'#/'+r.id},'Try the live demo →')),el('div',{class:'fit',title:'Relative fit'},el('div',{style:'width:'+r.fit+'%'})),el('p',{},APPLY[r.id]),r.why.length?el('ul',{class:'ok'},r.why.slice(0,5).map(t=>el('li',{},t))):null,r.warn.length?el('ul',{class:'warn'},r.warn.map(t=>el('li',{},t))):null,el('p',{style:'margin-top:8px;font-size:13px;color:var(--muted)'},el('b',{},'Real-world example: '),a.ex.split('. ')[0].replace(/\.$/,'')+'.'))}
+function summary(q,list,steps,B,notes,text,cv){const nm=id=>BYID[id].name;let s='# ML recommendation\n\n';if(text.trim())s+='## Business case\n'+text.trim()+'\n\n';
+  s+='## How I read it\n';for(const k of Object.keys(OPT)){const o=OPT[k].find(x=>x[0]===q[k]);if(o)s+='- '+k+': '+o[1]+'\n'}s+='- goal: '+GOAL_LABEL(q.goal)+'\n\n';
+  const c=[['Decision it drives',cv.decision],['Who acts on it',cv.who],['Baseline today',cv.baseline],['Target result',cv.target]].filter(x=>x[1]);if(c.length){s+='## Business case details\n'+c.map(x=>'- '+x[0]+': '+x[1]).join('\n')+'\n\n'}
+  s+='## Recommendations\n';list.filter(r=>r.s>0).slice(0,4).forEach((r,i)=>{s+=(i+1)+'. **'+nm(r.id)+'** ('+r.tier+')\n   - '+APPLY[r.id]+'\n';r.why.slice(0,4).forEach(w=>s+='   - + '+w+'\n');r.warn.forEach(w=>s+='   - ! '+w+'\n')});
+  if(notes.length)s+='\n## Notes\n'+notes.map(n=>'- '+n).join('\n')+'\n';s+='\n## Plan\n'+steps.map((x,i)=>(i+1)+'. '+x[0]+': '+x[1]).join('\n')+'\n\n## Success metrics\n'+B.metrics.map(x=>'- '+x).join('\n')+'\n\n## Data needed\n'+B.data.map(x=>'- '+x).join('\n')+'\n\n## Pitfalls\n'+B.pit.map(x=>'- '+x).join('\n')+'\n';return s}
+function copyText(t,msg){const done=()=>{const e=$('#toast');if(e)e.textContent=msg};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done))}else fallbackCopy(t,done)}
+function fallbackCopy(t,done){const a=el('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+function download(name,t){const u=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));const a=el('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+/* ================= router ================= */
+function renderNav(cur){const nav=$('#nav');nav.innerHTML='';nav.append(el('a',{href:'#/home',class:cur==='home'?'on':''},el('span',{class:'n'},'⌂'),'Start here'));
+  nav.append(el('a',{href:'#/advisor',class:'star'+(cur==='advisor'?' on':'')},el('span',{class:'n'},'★'),'Business case advisor'));
+  nav.append(el('h4',{},'Algorithms'));ALGOS.forEach(a=>nav.append(el('a',{href:'#/'+a.id,class:cur===a.id?'on':''},el('span',{class:'n'},a.n),a.name.replace(/ \(.*\)/,''))));nav.append(el('h4',{},'Practice'));nav.append(el('a',{href:'#/practice',class:cur==='practice'?'on':''},el('span',{class:'n'},'✓'),'Cross-cutting topics'))}
+function chipLink(id){const a=BYID[id];return el('a',{class:'chip',href:'#/'+id},a.n+'. '+a.name.replace(/ \(.*\)/,''))}
+function homePage(m){
+  m.append(el('h2',{},'Learn machine learning by playing with it'),el('p',{class:'sub'},'Twenty algorithms, each with a live demo you can poke at, the plain-English explanation from the reference, and guidance on where it helps in your own work. Everything runs in your browser and nothing is uploaded.'));
+  const ta=el('textarea',{placeholder:'Describe your business problem in a few sentences: what you want to predict or discover, what data you have and any constraints…'});
+  const go=()=>{location.hash='#/advisor?t='+encodeURIComponent(ta.value.trim().slice(0,500))};
+  const ex=el('div',{class:'ex'});EXAMPLES.forEach(([t,s])=>ex.append(el('button',{class:'chipb',onclick:()=>{ta.value=s}},t)));
+  m.append(el('div',{class:'card hero'},el('h3',{},'Which algorithm should I use for my business case?'),ta,el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'primary',onclick:go},'Get recommendations'),el('a',{class:'chip',href:'#/advisor'},'or answer guided questions →')),el('div',{class:'ctl',style:'margin-top:6px'},'Try an example:'),ex));
+  m.append(el('h3',{style:'margin-top:20px'},'Or start from the goal: what are you trying to do?'));const gl=el('div',{class:'goals'});
+  GOALS.forEach(o=>gl.append(el('div',{class:'card goal'},el('h4',{},o.t),el('p',{},o.h),el('div',{},'Try: ',o.try.map(chipLink)),o.also.length?el('div',{style:'margin-top:4px'},'Also: ',o.also.map(chipLink)):null)));m.append(gl);
+  m.append(el('footer',{},'Educational demos on small synthetic data: they show how each method behaves, not how well it will perform on your production data. The healthcare examples use toy data and are not medical advice.'))}
+function algoPage(m,a){
+  m.append(el('h2',{},a.n+'. '+a.name),el('p',{class:'sub'},a.kind));
+  const demo=el('div',{class:'card'});demo.append(el('h3',{},'Live demo'));m.append(demo);
+  try{DEMOS[a.id](demo)}catch(e){demo.append(el('pre',{},'Demo error: '+e.message));console.error(e)}
+  m.append(el('div',{class:'card try'},el('h3',{},'Things to try'),el('ul',{},a.tryit.map(t=>el('li',{},t)))));
+  m.append(el('div',{class:'cols'},el('div',{class:'card'},el('h3',{},'What it does'),el('p',{},a.what)),el('div',{class:'card'},el('h3',{},'How it works'),el('p',{},a.how))));
+  m.append(el('div',{class:'cols'},el('div',{class:'card'},el('h3',{},'When to use it'),el('ul',{},a.when.map(t=>el('li',{},t)))),el('div',{class:'card'},el('h3',{},'Watch out for'),el('p',{},a.watch))));
+  m.append(el('div',{class:'card'},el('h3',{},'Real-world example'),el('p',{},a.ex)));
+  m.append(el('div',{class:'card'},el('h3',{},'Where it could help you'),a.uses.map(([i,t])=>el('div',{class:'use'},el('b',{},i),el('span',{},t)))));
+  m.append(el('div',{class:'card noprint'},el('p',{},'Not sure this is the right algorithm for your problem? '),el('a',{class:'chip',href:'#/advisor'},'Ask the business case advisor →')));
+  const prev=ALGOS[a.n-2],next=ALGOS[a.n];m.append(el('div',{class:'bar'},prev?el('a',{class:'chip',href:'#/'+prev.id},'← '+prev.name.replace(/ \(.*\)/,'')):null,next?el('a',{class:'chip',href:'#/'+next.id},next.name.replace(/ \(.*\)/,'')+' →'):null))}
+function practicePage(m){m.append(el('h2',{},'Cross-cutting practical topics'),el('p',{class:'sub'},'These themes appear repeatedly regardless of which algorithm you choose.'));CROSS.forEach(([t,b])=>m.append(el('div',{class:'card'},el('h3',{},t),el('p',{},b))))}
+function route(){const id=(location.hash.replace(/^#\/?/,'').split('?')[0]||'home');STOPS.forEach(f=>f());STOPS.length=0;const m=$('#main');m.innerHTML='';
+  try{if(id==='home')homePage(m);else if(id==='advisor')advisorPage(m);else if(id==='practice')practicePage(m);else if(BYID[id])algoPage(m,BYID[id]);else homePage(m)}catch(e){m.append(el('pre',{},'Page error: '+e.message));console.error(e)}
+  renderNav(BYID[id]||id==='practice'||id==='advisor'?id:'home');window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
