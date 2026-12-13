@@ -95,12 +95,13 @@ ul.warn li::marker{color:var(--accent2);content:'\26A0  '}
 nav a.star{font-weight:600}
 @media print{nav,header,.noprint{display:none!important}.layout{display:block}main{padding:0;max-width:none}body{background:#fff;color:#000}.card{break-inside:avoid}}
 main{min-width:0}select,input[type=text],textarea{max-width:100%}.formgrid{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))!important}.cols{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important}.rechead{min-width:0}
+header a,footer a{color:var(--accent)}
 </style>
 </head>
 <body>
 <header>
 <h1>ML Algorithms Playground</h1>
-<p>An interactive companion to “Machine Learning Algorithms: A Working Reference” &middot; By Shekhar Gupta &middot; every demo runs live in your browser</p>
+<p>An interactive companion to “Machine Learning Algorithms: A Working Reference” &middot; By Shekhar Gupta &middot; every demo runs live in your browser &middot; <a href="#/about">About &amp; limitations</a> &middot; <a href="https://github.com/shekhar1g/ML-models" target="_blank" rel="noopener">GitHub</a></p>
 </header>
 <div class="layout"><nav id="nav"></nav><main id="main"></main></div>
 <script>
@@ -994,7 +995,7 @@ function download(name,t){const u=URL.createObjectURL(new Blob([t],{type:'text/m
 /* ================= router ================= */
 function renderNav(cur){const nav=$('#nav');nav.innerHTML='';nav.append(el('a',{href:'#/home',class:cur==='home'?'on':''},el('span',{class:'n'},'⌂'),'Start here'));
   nav.append(el('a',{href:'#/advisor',class:'star'+(cur==='advisor'?' on':'')},el('span',{class:'n'},'★'),'Business case advisor'));
-  nav.append(el('h4',{},'Algorithms'));ALGOS.forEach(a=>nav.append(el('a',{href:'#/'+a.id,class:cur===a.id?'on':''},el('span',{class:'n'},a.n),a.name.replace(/ \(.*\)/,''))));nav.append(el('h4',{},'Practice'));nav.append(el('a',{href:'#/practice',class:cur==='practice'?'on':''},el('span',{class:'n'},'✓'),'Cross-cutting topics'))}
+  nav.append(el('h4',{},'Algorithms'));ALGOS.forEach(a=>nav.append(el('a',{href:'#/'+a.id,class:cur===a.id?'on':''},el('span',{class:'n'},a.n),a.name.replace(/ \(.*\)/,''))));nav.append(el('h4',{},'Practice'));nav.append(el('a',{href:'#/practice',class:cur==='practice'?'on':''},el('span',{class:'n'},'✓'),'Cross-cutting topics'));nav.append(el('h4',{},'About'));nav.append(el('a',{href:'#/about',class:cur==='about'?'on':''},el('span',{class:'n'},'i'),'About and limitations'))}
 function chipLink(id){const a=BYID[id];return el('a',{class:'chip',href:'#/'+id},a.n+'. '+a.name.replace(/ \(.*\)/,''))}
 function homePage(m){
   m.append(el('h2',{},'Learn machine learning by playing with it'),el('p',{class:'sub'},'Twenty algorithms, each with a live demo you can poke at, the plain-English explanation from the reference, and guidance on where it helps in your own work. Everything runs in your browser and nothing is uploaded.'));
@@ -1004,7 +1005,7 @@ function homePage(m){
   m.append(el('div',{class:'card hero'},el('h3',{},'Which algorithm should I use for my business case?'),ta,el('div',{class:'bar',style:'margin-top:8px'},el('button',{class:'primary',onclick:go},'Get recommendations'),el('a',{class:'chip',href:'#/advisor'},'or answer guided questions →')),el('div',{class:'ctl',style:'margin-top:6px'},'Try an example:'),ex));
   m.append(el('h3',{style:'margin-top:20px'},'Or start from the goal: what are you trying to do?'));const gl=el('div',{class:'goals'});
   GOALS.forEach(o=>gl.append(el('div',{class:'card goal'},el('h4',{},o.t),el('p',{},o.h),el('div',{},'Try: ',o.try.map(chipLink)),o.also.length?el('div',{style:'margin-top:4px'},'Also: ',o.also.map(chipLink)):null)));m.append(gl);
-  m.append(el('footer',{},'Educational demos on small synthetic data: they show how each method behaves, not how well it will perform on your production data. The healthcare examples use toy data and are not medical advice.'))}
+  m.append(el('footer',{},'Educational demos on small synthetic data: they show how each method behaves, not how well it will perform on your production data. The healthcare examples use toy data and are not medical advice. '),el('a',{href:'#/about'},'About and limitations'),' · ',el('a',{href:'https://github.com/shekhar1g/ML-models',target:'_blank',rel:'noopener'},'GitHub'))}
 function algoPage(m,a){
   m.append(el('h2',{},a.n+'. '+a.name),el('p',{class:'sub'},a.kind));
   const demo=el('div',{class:'card'});demo.append(el('h3',{},'Live demo'));m.append(demo);
@@ -1017,9 +1018,21 @@ function algoPage(m,a){
   m.append(el('div',{class:'card noprint'},el('p',{},'Not sure this is the right algorithm for your problem? '),el('a',{class:'chip',href:'#/advisor'},'Ask the business case advisor →')));
   const prev=ALGOS[a.n-2],next=ALGOS[a.n];m.append(el('div',{class:'bar'},prev?el('a',{class:'chip',href:'#/'+prev.id},'← '+prev.name.replace(/ \(.*\)/,'')):null,next?el('a',{class:'chip',href:'#/'+next.id},next.name.replace(/ \(.*\)/,'')+' →'):null))}
 function practicePage(m){m.append(el('h2',{},'Cross-cutting practical topics'),el('p',{class:'sub'},'These themes appear repeatedly regardless of which algorithm you choose.'));CROSS.forEach(([t,b])=>m.append(el('div',{class:'card'},el('h3',{},t),el('p',{},b))))}
+
+function aboutPage(m){
+  const sec=(t,items)=>el('div',{class:'card'},el('h3',{},t),el('ul',{},items.map(x=>el('li',{},x))));
+  m.append(el('h2',{},'About and limitations'),el('p',{class:'sub'},'What this playground is, how the advisor works, and what it does not do.'));
+  m.append(el('div',{class:'card'},el('h3',{},'What this is'),el('p',{},'An interactive companion to “Machine Learning Algorithms: A Working Reference” by Shekhar Gupta. It has 20 live demos, plain-English explanations and a business case advisor that recommends algorithms for your situation. Everything runs in your browser as a single file, with no backend, and nothing you type is uploaded.'),el('p',{},'Source and README: ',el('a',{href:'https://github.com/shekhar1g/ML-models',target:'_blank',rel:'noopener'},'github.com/shekhar1g/ML-models'))));
+  m.append(el('div',{class:'card'},el('h3',{},'How the advisor works'),el('p',{},'It is a transparent rules-and-keywords scorer, not an AI model. It reads your description for the goal (predict a number or category, find groups, forecast, spot anomalies and so on), data type, size, labels, explainability needs, stakes and real-time needs. It scores each candidate algorithm against those constraints using a rating table (interpretability, small-data and large-data behaviour, unstructured-data support, accuracy, ease and speed). The rules are plain JavaScript in the page source, so they can be tuned.')));
+  m.append(sec('Purpose and accuracy',['Educational tool. The demos use small synthetic 2-D datasets to show how each method behaves. They are not benchmarks of how a method will perform on your real data.','The healthcare and symptom-checker examples use toy data. Nothing here is medical advice, and the advisor is not a clinical, legal or financial determination. For high-stakes use, validate on your own data with qualified people.']));
+  m.append(sec('Business case advisor',['It reads English only and can misread unusual phrasing. Check the “What I understood” chips and the dropdowns before trusting a result.','Scores show relative fit between algorithms for the stated constraints. They do not predict accuracy on your data.','The ratings behind the scores are general rules of thumb and are not tuned to any specific industry.','It covers only the 20 algorithms in the reference. It does not recommend other approaches (specialised forecasting libraries, causal inference, LLM-based methods) and does not say when a simple rule or report would solve the problem without ML.']));
+  m.append(sec('Demos',['Not implemented in the demos: ARIMA, Prophet, HDBSCAN, t-SNE and UMAP. They are described in the text only. The time-series demo uses Holt-Winters and a trend-plus-seasonality regression.','The neural network is a small fully-connected network on 2-D data. Convolutional, recurrent and transformer models are not demonstrated. The reinforcement learning demo is tabular Q-learning on a small grid.','Pasted CSV data is limited to two numeric columns (x, y) plus an optional label, and is rescaled to fit the plot. The demos are not meant for real datasets with many columns.','Hierarchical clustering uses only the first 120 points. SVM and One-Class SVM slow down beyond a few hundred points.','Demos start from freshly randomised data on each load, so numbers differ slightly between visits. Nothing is saved when you close the page. The URL keeps only the advisor inputs.']));
+  m.append(sec('Compatibility and content',['Automated checks ran in desktop Chromium, including a phone-width layout. Safari, Firefox and real mobile devices have not been tested, but the page uses standard HTML, CSS and JavaScript with no libraries.','“Print / save as PDF” opens your browser’s print dialog. Copy buttons need a secure context (GitHub Pages is HTTPS).','Algorithm descriptions, use cases and healthcare examples come from the reference PDF. Its original figures and layout are not reproduced.']));
+  m.append(sec('Quality checks run',['All internal links were followed: none broken, all sidebar items load, no failed requests or JavaScript errors.','All 20 demos were stress-tested at every slider, dropdown and button setting, and 1,920 advisor input combinations produced no errors.','Nine example business cases and one free-text case return sensible rankings.']));
+}
 function route(){const id=(location.hash.replace(/^#\/?/,'').split('?')[0]||'home');STOPS.forEach(f=>f());STOPS.length=0;const m=$('#main');m.innerHTML='';
-  try{if(id==='home')homePage(m);else if(id==='advisor')advisorPage(m);else if(id==='practice')practicePage(m);else if(BYID[id])algoPage(m,BYID[id]);else homePage(m)}catch(e){m.append(el('pre',{},'Page error: '+e.message));console.error(e)}
-  renderNav(BYID[id]||id==='practice'||id==='advisor'?id:'home');window.scrollTo(0,0)}
+  try{if(id==='home')homePage(m);else if(id==='advisor')advisorPage(m);else if(id==='practice')practicePage(m);else if(id==='about')aboutPage(m);else if(BYID[id])algoPage(m,BYID[id]);else homePage(m)}catch(e){m.append(el('pre',{},'Page error: '+e.message));console.error(e)}
+  renderNav(BYID[id]||id==='practice'||id==='advisor'||id==='about'?id:'home');window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 </script>
 </body>

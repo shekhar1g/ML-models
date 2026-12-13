@@ -22,6 +22,8 @@ It is a transparent rules-based scorer, not a black box. It reads your descripti
 
 ## Limitations
 
+These limitations are also shown inside the app on the **About and limitations** page (linked from the header and sidebar), because GitHub Pages shows visitors `index.html`, not this README.
+
 **Purpose and accuracy**
 - Educational tool. The demos use small synthetic 2-D datasets to show how each method behaves. They are not benchmarks of how a method will perform on your real data.
 - The healthcare and symptom-checker examples use toy data. Nothing here is medical advice, and the advisor is not a clinical, legal or financial determination. For high-stakes use, validate on your own data with qualified people.
@@ -45,11 +47,11 @@ It is a transparent rules-based scorer, not a black box. It reads your descripti
 
 **Content**
 - Algorithm descriptions, use cases and healthcare examples are taken from the reference PDF. The PDF's original figures and layout are not reproduced.
-- The page contains no external links or resources, so there is nothing to break. Add your own links (GitHub repo, author page) if you want them.
+- The only external link is the GitHub link to this repository (header, footer and About page). The page loads no external scripts, fonts or images, so it also works offline.
 
 ## Quality checks run
 
-- All 617 internal links across the 23 pages were followed: none broken, all 23 sidebar items load, and there are no failed requests or JavaScript errors.
+- All 715 internal links across the 24 pages were followed: none broken, all 24 sidebar items load, and there are no failed requests or JavaScript errors.
 - All 20 demos were stress-tested with sliders, dropdowns and buttons at every setting. 1,920 advisor input combinations produced no errors.
 - Nine example business cases and one free-text case return sensible rankings.
 
